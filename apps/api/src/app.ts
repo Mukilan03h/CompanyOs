@@ -755,7 +755,7 @@ export async function buildApp(opts: AppOptions) {
       if (w.aggregate === 'count') return 1;
       const v = r.data[w.field ?? ''];
       if (v && typeof v === 'object' && 'amount_minor' in v) {
-        currency = currency ?? (v as { currency: string }).currency;
+        currency = currency ?? (v as unknown as { currency: string }).currency;
         const m = v as { amount_minor: number; currency: string };
         // naive FX for reporting in INR (Phase 8 brings FX translation)
         return (m.amount_minor / 100) * (m.currency === 'USD' ? 85 : m.currency === 'GBP' ? 108 : m.currency === 'EUR' ? 92 : m.currency === 'AED' ? 23 : 1);

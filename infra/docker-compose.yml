@@ -1,0 +1,27 @@
+# Production-like local stack: PostgreSQL 16 + SCOS (API serving the built UI).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: scos
+      POSTGRES_PASSWORD: scos
+      POSTGRES_DB: scos
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scos"]
+      interval: 5s
+      retries: 10
+  app:
+    image: node:22
+    working_dir: /app
+    volumes: [..:/app]
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm build && pnpm start"
+    environment:
+      DATABASE_URL: postgres://scos:scos@db:5432/scos
+      JWT_SECRET: change-me-in-production-please-32chars
+    ports: ["4000:4000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:

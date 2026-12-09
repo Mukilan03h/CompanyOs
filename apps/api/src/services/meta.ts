@@ -84,7 +84,7 @@ export async function rollback(q: Q, ctx: Ctx, reg: Registry, api: string, toVer
   return publish(q, ctx, reg, api, `Rollback to v${toVersion}`, rows[0].definition);
 }
 
-export async function createObject(q: Q, ctx: Ctx, reg: Registry, input: { label: string; pluralLabel?: string; icon?: string; color?: string; area?: string; description?: string; withWorkflow?: boolean; apiName?: string }) {
+export async function createObject(q: Q, ctx: Ctx, reg: Registry, input: { label: string; pluralLabel?: string; icon?: string; color?: string; area?: string; description?: string; withWorkflow?: boolean; apiName?: string; numberPattern?: string }) {
   const apiName = input.apiName ? slugify(input.apiName) : slugify(input.label);
   if (reg.has(apiName)) throw new ApiError(409, 'exists', `An object "${apiName}" already exists`);
   const def: ObjectDef = {
@@ -96,6 +96,8 @@ export async function createObject(q: Q, ctx: Ctx, reg: Registry, input: { label
     area: input.area || 'custom',
     description: input.description,
     nameField: 'name',
+    numberPattern: input.numberPattern || undefined,
+    numberOn: input.numberPattern ? 'create' : undefined,
     fields: [
       { key: 'name', label: 'Name', type: 'text', required: true, inList: true },
       { key: 'description', label: 'Description', type: 'long_text' },

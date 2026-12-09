@@ -12,7 +12,7 @@ const { app } = await buildApp({ db, logger: process.env.LOG === '1' });
 const webDist = join(dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 if (existsSync(webDist)) {
   const stat = (await import('@fastify/static')).default;
-  await app.register(stat, { root: webDist, wildcard: false });
+  await app.register(stat, { root: webDist, wildcard: true });
   app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api') ? reply.status(404).send({ title: 'Not found', status: 404 }) : reply.sendFile('index.html')));
 }
 

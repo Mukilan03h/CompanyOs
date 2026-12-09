@@ -6,14 +6,14 @@ import type { FieldDef, ObjectPermission, RoleDef, Scope, SensitivityClass } fro
 
 const RANK: Record<Scope, number> = { none: 0, own: 1, account: 1, team: 2, all: 3 };
 
-export type Action = 'read' | 'create' | 'update' | 'delete' | 'transition' | 'export' | 'approve' | 'configure';
+export type AuthzAction = 'read' | 'create' | 'update' | 'delete' | 'transition' | 'export' | 'approve' | 'configure';
 
 export interface EffectivePermissions {
   roles: string[];
   admin: boolean;
   portal: boolean;
   fieldClasses: Set<SensitivityClass>;
-  scope(object: string, action: Action): Scope;
+  scope(object: string, action: AuthzAction): Scope;
 }
 
 function widest(a: Scope | undefined, b: Scope | undefined): Scope {
@@ -43,7 +43,7 @@ export function effectivePermissions(roles: RoleDef[]): EffectivePermissions {
     admin,
     portal,
     fieldClasses,
-    scope(object: string, action: Action): Scope {
+    scope(object: string, action: AuthzAction): Scope {
       if (action === 'configure') return admin ? 'all' : 'none';
       // deny overrides allow
       for (const r of roles) if (r.deny?.some((d) => (d.object === object || d.object === '*') && d.action === action)) return 'none';
