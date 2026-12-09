@@ -1,0 +1,19 @@
+{
+  "name": "scos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Software Company OS — metadata-driven ERP for a software services company",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @scos/api --filter @scos/web dev",
+    "dev:api": "pnpm --filter @scos/api dev",
+    "dev:web": "pnpm --filter @scos/web dev",
+    "build": "pnpm --filter @scos/web build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "seed:demo": "pnpm --filter @scos/api seed",
+    "start": "pnpm --filter @scos/api start"
+  }
+}
