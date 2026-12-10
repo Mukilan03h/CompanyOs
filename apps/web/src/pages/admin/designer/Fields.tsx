@@ -73,14 +73,14 @@ export function FieldsEditor({ def, set, published }: { def: ObjectDef; set: Set
         </div>
         <Reorder.Group axis="y" values={shown} onReorder={(fs) => !q && set((d) => ({ ...d, fields: fs }))} className="space-y-0.5 max-h-[64vh] overflow-y-auto">
           {shown.map((f) => (
-            <Reorder.Item key={f.key} value={f} className={cn('flex items-center gap-2 px-2 py-1.5 rounded-xl cursor-pointer group', sel === f.key ? 'bg-accent/12 ring-1 ring-accent/30' : 'hover:bg-fg/[.04]')} onClick={() => setSel(f.key)}>
+            <Reorder.Item key={f.key} value={f} className={cn('flex items-center gap-2 px-2 py-1.5 rounded-md cursor-pointer group', sel === f.key ? 'bg-hover ring-1 ring-line-2' : 'hover:bg-hover')} onClick={() => setSel(f.key)}>
               <GripVertical className="size-3.5 text-fg-3 opacity-0 group-hover:opacity-100 cursor-grab" />
-              <span className="size-7 rounded-lg grid place-items-center bg-fg/[.05] text-fg-2"><Icon name={typeInfo(f.type)?.icon} className="size-3.5" /></span>
+              <span className="size-7 rounded-lg grid place-items-center bg-bg-2 text-fg-2"><Icon name={typeInfo(f.type)?.icon} className="size-3.5" /></span>
               <div className="min-w-0 flex-1">
-                <div className="text-sm truncate flex items-center gap-1">{f.label}{f.required && <span className="text-rose-400">*</span>}</div>
+                <div className="text-[13px] truncate flex items-center gap-1">{f.label}{f.required && <span className="text-rose-600 dark:text-rose-400">*</span>}</div>
                 <div className="text-[10px] font-mono text-fg-3 truncate">{f.key} · {f.type}</div>
               </div>
-              {f.sensitivity && <Lock className="size-3 text-amber-400" />}
+              {f.sensitivity && <Lock className="size-3 text-amber-600 dark:text-amber-400" />}
               {!isPublished(f.key) && <Badge color="#22c55e" dot={false}>new</Badge>}
             </Reorder.Item>
           ))}
@@ -106,12 +106,12 @@ export function FieldsEditor({ def, set, published }: { def: ObjectDef; set: Set
           if (!ts.length) return null;
           return (
             <div key={g} className="mb-4">
-              <div className="text-[11px] uppercase tracking-widest text-fg-3 font-semibold mb-2">{g}</div>
+              <div className="text-[12px] font-medium text-fg-3 font-semibold mb-2">{g}</div>
               <div className="grid grid-cols-3 gap-2">
                 {ts.map((t, i) => (
-                  <motion.button key={t.type} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.02 } }} whileHover={{ y: -2 }} onClick={() => add(t)} className="flex items-start gap-3 p-3 rounded-xl border border-line hover:border-accent/50 hover:bg-accent/5 text-left">
-                    <span className="size-8 rounded-lg grid place-items-center bg-accent/12 text-accent shrink-0"><Icon name={t.icon} className="size-4" /></span>
-                    <span><span className="text-sm font-medium block">{t.label}</span><span className="text-[11px] text-fg-3">{t.description}</span></span>
+                  <motion.button key={t.type} onClick={() => add(t)} className="flex items-start gap-3 p-3 rounded-md border border-line hover:border-line-2 hover:bg-hover text-left">
+                    <span className="size-7 rounded-md grid place-items-center bg-bg-2 border border-line text-fg-2 shrink-0"><Icon name={t.icon} className="size-4" /></span>
+                    <span><span className="text-[13px] font-medium block">{t.label}</span><span className="text-[11px] text-fg-3">{t.description}</span></span>
                   </motion.button>
                 ))}
               </div>
@@ -137,7 +137,7 @@ function FieldForm({ def, f, update, keyLocked, onRemove, onRename }: { def: Obj
   return (
     <Card className="p-6 space-y-6">
       <div className="flex items-center gap-3">
-        <h3 className="font-semibold text-lg flex-1">{f.label}</h3>
+        <h3 className="font-semibold text-[15px] flex-1">{f.label}</h3>
         <Badge color="#8b5cf6" dot={false}>{f.type}</Badge>
         {!f.system && <Button variant="ghost" size="sm" icon={<Trash2 className="size-3.5" />} onClick={onRemove}>Remove</Button>}
       </div>
@@ -164,7 +164,7 @@ function FieldForm({ def, f, update, keyLocked, onRemove, onRename }: { def: Obj
       )}
 
       {f.type === 'rollup' && (
-        <div className="grid sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-fg/[.03] border border-line">
+        <div className="grid sm:grid-cols-2 gap-4 p-4 rounded-lg bg-bg-2 border border-line">
           <div><Label required>Child object</Label><Select value={f.rollup?.object ?? ''} onChange={(e) => { const c = defs.find((d) => d.apiName === e.target.value); update({ rollup: { ...f.rollup!, object: e.target.value, via: c?.fields.find((x) => x.type === 'lookup' && x.lookupObject === def.apiName)?.key ?? '' } }); }}><option value="">Choose…</option>{children.map((d) => <option key={d.apiName} value={d.apiName}>{d.pluralLabel}</option>)}</Select></div>
           <div><Label required>Via lookup</Label><Select value={f.rollup?.via ?? ''} onChange={(e) => update({ rollup: { ...f.rollup!, via: e.target.value } })}><option value="">—</option>{rollChild?.fields.filter((x) => x.type === 'lookup' && x.lookupObject === def.apiName).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</Select></div>
           <div><Label>Aggregate</Label><Select value={f.rollup?.aggregate ?? 'count'} onChange={(e) => update({ rollup: { ...f.rollup!, aggregate: e.target.value as 'count' } })}>{['count', 'sum', 'min', 'max', 'avg'].map((a) => <option key={a}>{a}</option>)}</Select></div>
@@ -183,16 +183,16 @@ function FieldForm({ def, f, update, keyLocked, onRemove, onRename }: { def: Obj
       {['text', 'long_text', 'email', 'phone', 'url'].includes(f.type) && (
         <div className="grid sm:grid-cols-3 gap-4">
           <div><Label>Max length</Label><Input type="number" value={f.maxLength ?? ''} onChange={(e) => update({ maxLength: e.target.value === '' ? undefined : Number(e.target.value) })} /></div>
-          <div><Label hint="regex">Pattern</Label><Input className="font-mono text-xs" value={f.pattern ?? ''} onChange={(e) => update({ pattern: e.target.value })} placeholder="^[0-9A-Z]{15}$" /></div>
+          <div><Label hint="regex">Pattern</Label><Input className="font-mono text-[12px]" value={f.pattern ?? ''} onChange={(e) => update({ pattern: e.target.value })} placeholder="^[0-9A-Z]{15}$" /></div>
           <div><Label>Pattern message</Label><Input value={f.patternMessage ?? ''} onChange={(e) => update({ patternMessage: e.target.value })} /></div>
         </div>
       )}
 
       <div className="space-y-4 pt-2 border-t border-line">
-        <div className="text-[11px] uppercase tracking-widest text-fg-3 font-semibold pt-3">Behaviour — static or conditional</div>
+        <div className="text-[12px] font-medium text-fg-3 font-semibold pt-3">Behaviour — static or conditional</div>
         <div className="grid sm:grid-cols-4 gap-4">
           {(['required', 'readOnly', 'unique', 'inList'] as const).map((k) => (
-            <label key={k} className="flex items-center gap-2 text-sm"><Switch checked={!!f[k]} onChange={(v) => update({ [k]: v || undefined })} />{{ required: 'Required', readOnly: 'Read only', unique: 'Unique', inList: 'Show in lists' }[k]}</label>
+            <label key={k} className="flex items-center gap-2 text-[13px]"><Switch checked={!!f[k]} onChange={(v) => update({ [k]: v || undefined })} />{{ required: 'Required', readOnly: 'Read only', unique: 'Unique', inList: 'Show in lists' }[k]}</label>
           ))}
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
@@ -218,9 +218,9 @@ function OptionsEditor({ def, f, update }: { def: ObjectDef; f: FieldDef; update
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <Label>Options</Label>
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-[12px]">
           <span className="text-fg-3">Depends on</span>
-          <Select className="h-7 w-40 text-xs" value={f.controllingField ?? ''} onChange={(e) => update({ controllingField: e.target.value || undefined })}><option value="">—</option>{def.fields.filter((x) => x.type === 'select' && x.key !== f.key).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</Select>
+          <Select className="h-7 w-40 text-[12px]" value={f.controllingField ?? ''} onChange={(e) => update({ controllingField: e.target.value || undefined })}><option value="">—</option>{def.fields.filter((x) => x.type === 'select' && x.key !== f.key).map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</Select>
         </div>
       </div>
       <Reorder.Group axis="y" values={opts} onReorder={(o) => update({ options: o })} className="space-y-1.5">
@@ -232,9 +232,9 @@ function OptionsEditor({ def, f, update }: { def: ObjectDef; f: FieldDef; update
               <span className="block size-6 rounded-full" style={{ background: o.color ?? '#64748b' }} />
             </div>
             <Input className="h-8 flex-1" value={o.label} onChange={(e) => setOpt(i, { label: e.target.value })} />
-            <Input className="h-8 w-36 font-mono text-xs" value={o.value} onChange={(e) => setOpt(i, { value: slugify(e.target.value) })} />
+            <Input className="h-8 w-36 font-mono text-[12px]" value={o.value} onChange={(e) => setOpt(i, { value: slugify(e.target.value) })} />
             {controlling && (
-              <Select className="h-8 w-40 text-xs" value={o.dependsOn?.[0] ?? ''} onChange={(e) => setOpt(i, { dependsOn: e.target.value ? [e.target.value] : undefined })}><option value="">any {controlling.label}</option>{controlling.options?.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</Select>
+              <Select className="h-8 w-40 text-[12px]" value={o.dependsOn?.[0] ?? ''} onChange={(e) => setOpt(i, { dependsOn: e.target.value ? [e.target.value] : undefined })}><option value="">any {controlling.label}</option>{controlling.options?.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}</Select>
             )}
             <label className="text-[11px] text-fg-3 flex items-center gap-1"><input type="checkbox" checked={!!o.inactive} onChange={(e) => setOpt(i, { inactive: e.target.checked || undefined })} />retired</label>
             <button className="text-fg-3 hover:text-rose-400" onClick={() => update({ options: opts.filter((_, j) => j !== i) })}><X className="size-4" /></button>

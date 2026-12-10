@@ -69,10 +69,10 @@ export default function RolesAdmin() {
       <div className="grid lg:grid-cols-[260px_1fr] gap-5">
         <Card className="p-2 h-fit">
           {roles.map((r) => (
-            <button key={r.key} onClick={() => setSel(r.key)} className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left', current?.key === r.key ? 'bg-accent/12 ring-1 ring-accent/30' : 'hover:bg-fg/[.04]')}>
+            <button key={r.key} onClick={() => setSel(r.key)} className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-left', current?.key === r.key ? 'bg-hover text-fg font-medium' : 'hover:bg-hover')}>
               <span className="size-2.5 rounded-full" style={{ background: r.color ?? '#64748b' }} />
-              <span className="text-sm flex-1 truncate">{r.label}</span>
-              {r.admin && <Shield className="size-3 text-amber-400" />}
+              <span className="text-[13px] flex-1 truncate">{r.label}</span>
+              {r.admin && <Shield className="size-3 text-amber-600 dark:text-amber-400" />}
               {r.portal && <Badge color="#f43f5e" dot={false}>portal</Badge>}
               <span className="text-[11px] text-fg-3">{r.userCount}</span>
             </button>
@@ -83,19 +83,19 @@ export default function RolesAdmin() {
             <div className="flex flex-wrap items-end gap-4">
               <div className="w-60"><Label>Label</Label><Input value={role.label} onChange={(e) => setRole({ ...role, label: e.target.value })} /></div>
               <div className="flex-1 min-w-60"><Label>Description</Label><Input value={role.description ?? ''} onChange={(e) => setRole({ ...role, description: e.target.value })} /></div>
-              <label className="flex items-center gap-2 text-sm pb-1.5"><Switch checked={!!role.admin} disabled={role.system} onChange={(v) => setRole({ ...role, admin: v })} />Configure metadata</label>
-              <label className="flex items-center gap-2 text-sm pb-1.5"><Switch checked={!!role.mfaRequired} onChange={(v) => setRole({ ...role, mfaRequired: v })} />Require MFA</label>
+              <label className="flex items-center gap-2 text-[13px] pb-1.5"><Switch checked={!!role.admin} disabled={role.system} onChange={(v) => setRole({ ...role, admin: v })} />Configure metadata</label>
+              <label className="flex items-center gap-2 text-[13px] pb-1.5"><Switch checked={!!role.mfaRequired} onChange={(v) => setRole({ ...role, mfaRequired: v })} />Require MFA</label>
             </div>
             <div className="mt-4">
               <Label hint="sensitive field classes this role may see">Field classes</Label>
-              <div className="flex flex-wrap gap-1.5">{CLASSES.map((c) => { const on = role.fieldClasses?.includes(c); return <motion.button whileTap={{ scale: 0.92 }} key={c} onClick={() => setRole({ ...role, fieldClasses: on ? role.fieldClasses!.filter((x) => x !== c) : [...(role.fieldClasses ?? []), c] })} className={cn('h-7 px-2.5 rounded-full text-xs border inline-flex items-center gap-1', on ? 'bg-amber-500/15 border-amber-400/50 text-amber-300' : 'border-line text-fg-3')}><Lock className="size-3" />{c}</motion.button>; })}</div>
+              <div className="flex flex-wrap gap-1.5">{CLASSES.map((c) => { const on = role.fieldClasses?.includes(c); return <motion.button key={c} onClick={() => setRole({ ...role, fieldClasses: on ? role.fieldClasses!.filter((x) => x !== c) : [...(role.fieldClasses ?? []), c] })} className={cn('h-7 px-2 rounded-md text-[12.5px] border inline-flex items-center gap-1', on ? 'border-fg/25 bg-hover text-fg font-medium' : 'border-line text-fg-3')}><Lock className="size-3" />{c}</motion.button>; })}</div>
             </div>
           </Card>
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-[13px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wider text-fg-3 border-b border-line">
+                  <tr className="text-[12px] font-medium text-fg-3 border-b border-line">
                     <th className="text-left px-4 py-3 font-medium">Object</th>
                     {[...SCOPED, ...BOOLS].map((a) => <th key={a} className="px-2 py-3 font-medium">{a}</th>)}
                   </tr>
@@ -106,21 +106,21 @@ export default function RolesAdmin() {
                     const inherited = !role.objects[d.apiName] && d.apiName !== '*';
                     return (
                       <tr key={d.apiName} className={cn('border-b border-line/60 last:border-0', inherited && 'opacity-60')}>
-                        <td className="px-4 py-2"><span className="inline-flex items-center gap-2"><Icon name={d.icon} className="size-3.5" style={{ color: d.color }} />{d.pluralLabel}</span></td>
+                        <td className="px-4 py-2"><span className="inline-flex items-center gap-2"><Icon name={d.icon} className="size-3.5 text-fg-3" />{d.pluralLabel}</span></td>
                         {SCOPED.map((a) => {
                           const s = (p[a] as Scope | undefined) ?? 'none';
                           const dn = denied(d.apiName, a);
                           return (
                             <td key={a} className="px-1 py-1.5 text-center">
-                              <motion.button whileTap={{ scale: 0.88 }} onClick={() => setPerm(d.apiName, { [a]: cycle(s) })} onContextMenu={(e) => { e.preventDefault(); toggleDeny(d.apiName, a); }} className={cn('w-[72px] h-7 rounded-lg text-[11px] font-medium border transition', s === 'none' ? 'border-line text-fg-3' : 'border-transparent text-white', dn && '!bg-rose-600 !text-white')} style={s !== 'none' && !dn ? { background: SCOPE_COLOR[s] } : undefined}>
-                                {dn ? <span className="inline-flex items-center gap-1"><Ban className="size-3" />deny</span> : s}
+                              <motion.button onClick={() => setPerm(d.apiName, { [a]: cycle(s) })} onContextMenu={(e) => { e.preventDefault(); toggleDeny(d.apiName, a); }} className={cn('w-[72px] h-6 rounded-md text-[11.5px] border transition-colors flex items-center justify-center gap-1.5 mx-auto', s === 'none' ? 'border-line text-fg-3' : 'border-line-2 bg-panel text-fg', dn && '!border-rose-500/50 !text-rose-600 dark:!text-rose-400')}>
+                                {dn ? <span className="inline-flex items-center gap-1"><Ban className="size-3" />deny</span> : <>{s !== 'none' && <span className="size-1.5 rounded-full" style={{ background: SCOPE_COLOR[s] }} />}{s}</>}
                               </motion.button>
                             </td>
                           );
                         })}
                         {BOOLS.map((a) => (
                           <td key={a} className="px-2 py-1.5 text-center">
-                            <input type="checkbox" className="accent-violet-500 size-4" checked={!!p[a]} onChange={(e) => setPerm(d.apiName, { [a]: e.target.checked })} />
+                            <input type="checkbox" className="accent-[var(--color-accent)] size-4" checked={!!p[a]} onChange={(e) => setPerm(d.apiName, { [a]: e.target.checked })} />
                           </td>
                         ))}
                       </tr>

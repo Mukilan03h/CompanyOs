@@ -75,7 +75,7 @@ export default function RecordPage() {
   }, [sp, data]); // eslint-disable-line
 
   if (error) return <Empty title={(error as Error).message} icon={<Lock />}>You may not have access to this record.</Empty>;
-  if (isLoading || !data || !def) return <div className="space-y-4"><Skeleton className="h-28 rounded-2xl" /><Skeleton className="h-96 rounded-2xl" /></div>;
+  if (isLoading || !data || !def) return <div className="space-y-4"><Skeleton className="h-28 rounded-lg" /><Skeleton className="h-96 rounded-lg" /></div>;
   const { record: r } = data;
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['record', api, id] });
@@ -113,47 +113,41 @@ export default function RecordPage() {
 
   return (
     <div className="space-y-5">
-      <Link to={`/o/${api}`} className="inline-flex items-center gap-1.5 text-xs text-fg-3 hover:text-fg">
-        <ArrowLeft className="size-3.5" /> {def.pluralLabel}
-      </Link>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative glass rounded-3xl p-6 overflow-hidden">
-        <div className="absolute -top-24 -right-24 size-72 rounded-full blur-3xl opacity-25 pointer-events-none" style={{ background: def.color }} />
-        <div className="relative flex flex-wrap items-start gap-4">
-          <motion.div layoutId={`icon-${api}`} className="size-14 rounded-2xl grid place-items-center shrink-0 shadow-lg" style={{ background: `linear-gradient(135deg, ${def.color}, ${def.color}99)` }}>
-            <Icon name={def.icon} className="size-7 text-white" />
-          </motion.div>
+      <div>
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="size-9 rounded-md grid place-items-center shrink-0 bg-bg-2 border border-line text-fg-2"><Icon name={def.icon} className="size-4" /></div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-fg-3 flex items-center gap-2">
-              {def.label}
-              {r.number && <span className="font-mono">{r.number}</span>}
-              {data.permissions.locked && <span className="inline-flex items-center gap-1 text-amber-400"><Lock className="size-3" />Locked</span>}
+            <div className="text-[12px] text-fg-3 flex items-center gap-1.5">
+              <Link to={`/o/${api}`} className="hover:text-fg">{def.label}</Link>
+              {r.number && <><span>·</span><span className="font-mono">{r.number}</span></>}
+              {data.permissions.locked && <><span>·</span><span className="inline-flex items-center gap-1"><Lock className="size-3" />Locked</span></>}
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight mt-0.5">{r.name}</h1>
-            <div className="mt-2 flex items-center gap-2">
+            <h1 className="text-[20px] font-semibold tracking-[-0.01em] leading-tight mt-0.5">{r.name}</h1>
+            <div className="mt-1.5 flex items-center gap-2">
               <StatusBadge states={data.workflow?.states} status={r.status} />
               {pendingApproval && <Badge color="#f59e0b">Awaiting approval · {pendingApproval.policy.name}</Badge>}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {data.transitions.map((t) => (
-              <Button key={t.key} title={t.allowed ? undefined : t.reason} variant={t.variant === 'danger' ? 'danger' : t.variant === 'success' ? 'success' : t.variant === 'neutral' ? 'secondary' : 'primary'} disabled={!t.allowed || !!r.pending_approval_id} onClick={() => onTransition(t)} icon={t.approvalPolicy ? <ShieldCheck className="size-4" /> : undefined}>
+            {data.transitions.map((t, i) => (
+              <Button key={t.key} title={t.allowed ? undefined : t.reason} variant={t.variant === 'danger' ? 'danger' : i === 0 && t.variant !== 'neutral' ? 'primary' : 'secondary'} disabled={!t.allowed || !!r.pending_approval_id} onClick={() => onTransition(t)} icon={t.approvalPolicy ? <ShieldCheck /> : undefined}>
                 {t.label}
               </Button>
             ))}
             {data.permissions.delete && (
-              <Button variant="ghost" size="icon" onClick={remove} aria-label="Delete"><Trash2 className="size-4" /></Button>
+              <Button variant="ghost" size="icon" onClick={remove} aria-label="Delete" title="Delete"><Trash2 /></Button>
             )}
           </div>
         </div>
         {data.workflow && <Stepper states={data.workflow.states} current={r.status} />}
         {def.metrics && def.metrics.length > 0 && <Metrics def={def} rec={r} />}
-      </motion.div>
+      </div>
 
-      <div className="grid xl:grid-cols-[1fr_380px] gap-5">
+      <div className="grid xl:grid-cols-[1fr_340px] gap-5">
         <div className="min-w-0 space-y-4">
           <Tabs layoutId="rec-tabs" value={tab} onChange={setTab} tabs={[{ key: 'details', label: 'Details' }, { key: 'related', label: 'Related' }, { key: 'history', label: 'History', icon: <History className="size-3.5" /> }]} />
           <AnimatePresence mode="wait">
-            <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+            <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
               {tab === 'details' ? <Details def={def} data={data} onSaved={refresh} /> : tab === 'related' ? <Related api={api} id={id} /> : <Timeline api={api} id={id} def={def} />}
             </motion.div>
           </AnimatePresence>
@@ -172,22 +166,16 @@ export default function RecordPage() {
 function Stepper({ states, current }: { states: StateDef[]; current: string | null }) {
   const main = states.filter((s) => s.category !== 'lost' || s.key === current);
   const idx = main.findIndex((s) => s.key === current);
+  const lost = main[idx]?.category === 'lost';
   return (
-    <div className="relative mt-6 flex items-center gap-1 overflow-x-auto pb-1">
+    <div className="mt-4 flex rounded-md border border-line overflow-hidden bg-panel text-[12px]">
       {main.map((s, i) => {
         const done = i < idx;
         const here = i === idx;
         return (
-          <div key={s.key} className="flex items-center gap-1 flex-1 min-w-[90px]">
-            <motion.div initial={false} animate={{ scale: here ? 1 : 0.9 }} className={cn('flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[11px] font-medium whitespace-nowrap border', here ? 'text-white border-transparent shadow-lg' : done ? 'border-transparent text-fg-2 bg-fg/[.06]' : 'border-line text-fg-3')} style={here ? { background: s.color, boxShadow: `0 6px 24px -6px ${s.color}` } : undefined}>
-              {done ? <Check className="size-3" /> : here ? <span className="size-1.5 rounded-full bg-white animate-pulse" /> : <CircleDashed className="size-3" />}
-              {s.label}
-            </motion.div>
-            {i < main.length - 1 && (
-              <div className="h-px flex-1 bg-line relative overflow-hidden min-w-3">
-                <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: 0.6, delay: i * 0.05 }} className="absolute inset-0 origin-left bg-gradient-brand" />
-              </div>
-            )}
+          <div key={s.key} className={cn('flex-1 min-w-0 h-7 flex items-center justify-center gap-1.5 px-2 border-r border-line last:border-0 whitespace-nowrap', here ? (lost ? 'bg-rose-600 text-white font-medium' : 'bg-fg text-bg font-medium') : done ? 'bg-bg-2 text-fg-2' : 'text-fg-3')}>
+            {done && <Check className="size-3 shrink-0" />}
+            <span className="truncate">{s.label}</span>
           </div>
         );
       })}
@@ -197,8 +185,8 @@ function Stepper({ states, current }: { states: StateDef[]; current: string | nu
 
 function Metrics({ def, rec }: { def: Def; rec: Rec }) {
   return (
-    <div className="relative mt-5 grid grid-cols-2 md:grid-cols-4 gap-3">
-      {def.metrics!.map((m, i) => {
+    <div className="mt-4 grid grid-cols-2 md:grid-cols-4 bg-panel border border-line rounded-lg elev-sm divide-x divide-line overflow-hidden">
+      {def.metrics!.map((m) => {
         const f = def.fields.find((x) => x.key === m.expr);
         let v: unknown = f ? rec.data[m.expr] : undefined;
         if (f?.restricted) v = undefined;
@@ -211,10 +199,10 @@ function Metrics({ def, rec }: { def: Def; rec: Rec }) {
         }
         const text = v == null ? '—' : isMoneyVal(v) ? fmtMoney(v) : m.format === 'percent' ? `${fmtNum(v, 1)}%` : m.format === 'date' ? fmtDate(v) : m.format === 'number' ? fmtNum(v, 0) : String(v);
         return (
-          <motion.div key={m.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.1 + i * 0.05 } }} className="rounded-2xl bg-fg/[.03] border border-line px-4 py-3">
-            <div className="text-[11px] uppercase tracking-wider text-fg-3">{m.label}</div>
-            <div className="text-lg font-semibold mt-0.5 tabular-nums truncate">{f?.restricted ? <span className="text-fg-3 text-sm inline-flex items-center gap-1"><Lock className="size-3" />Restricted</span> : text}</div>
-          </motion.div>
+          <div key={m.label} className="px-4 py-2.5">
+            <div className="text-[12px] text-fg-3">{m.label}</div>
+            <div className="text-[15px] font-semibold mt-0.5 tabular-nums truncate">{f?.restricted ? <span className="text-fg-3 text-[13px] inline-flex items-center gap-1"><Lock className="size-3" />Restricted</span> : text}</div>
+          </div>
         );
       })}
     </div>
@@ -260,7 +248,7 @@ function Details({ def, data, onSaved }: { def: Def; data: RecordResp; onSaved: 
         ) : data.permissions.update ? (
           <Button variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Edit</Button>
         ) : (
-          <span className="text-xs text-fg-3 inline-flex items-center gap-1"><Lock className="size-3" />{data.permissions.locked ? 'Locked in this state' : r.pending_approval_id ? 'Locked while approval is pending' : 'Read only'}</span>
+          <span className="text-[12px] text-fg-3 inline-flex items-center gap-1"><Lock className="size-3" />{data.permissions.locked ? 'Locked in this state' : r.pending_approval_id ? 'Locked while approval is pending' : 'Read only'}</span>
         )}
       </div>
       {editing ? (
@@ -272,16 +260,16 @@ function Details({ def, data, onSaved }: { def: Def; data: RecordResp; onSaved: 
             if (!fields.length) return null;
             return (
               <div key={s.id}>
-                <div className="text-[11px] uppercase tracking-widest font-semibold text-fg-3 mb-3">{s.title}</div>
+                <div className="text-[12px] font-medium text-fg-3 mb-3">{s.title}</div>
                 <div className={cn('grid gap-x-6 gap-y-4', s.columns === 1 ? 'grid-cols-1' : s.columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
                   {fields.map((f) => (
                     <div key={f.key} className={cn(['long_text', 'rich_text', 'json'].includes(f.type) && 'sm:col-span-full')}>
-                      <div className="text-xs text-fg-3 mb-1 flex items-center gap-1">
+                      <div className="text-[12px] text-fg-3 mb-1 flex items-center gap-1">
                         {f.label}
-                        {f.type === 'formula' && <span className="text-[9px] px-1 rounded bg-accent/15 text-accent font-mono">fx</span>}
+                        {f.type === 'formula' && <span className="text-[9px] px-1 rounded bg-bg-2 border border-line text-fg-3 font-mono">fx</span>}
                         {f.type === 'rollup' && <span className="text-[9px] px-1 rounded bg-cyan-500/15 text-cyan-400 font-mono">Σ</span>}
                       </div>
-                      <div className="text-sm break-words"><FieldValue f={f} v={r.data[f.key]} refs={data.refs} /></div>
+                      <div className="text-[13px] break-words"><FieldValue f={f} v={r.data[f.key]} refs={data.refs} /></div>
                     </div>
                   ))}
                 </div>
@@ -304,7 +292,7 @@ function TransitionDialog({ def, t, rec, refs, onClose, onRun }: { def: Def; t: 
       open
       onClose={onClose}
       title={t.label}
-      icon={t.approvalPolicy ? <ShieldCheck className="size-5 text-amber-400" /> : <GitBranch className="size-5 text-accent" />}
+      icon={t.approvalPolicy ? <ShieldCheck className="size-5 text-amber-600 dark:text-amber-400" /> : <GitBranch className="size-5 text-fg-3" />}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
@@ -315,7 +303,7 @@ function TransitionDialog({ def, t, rec, refs, onClose, onRun }: { def: Def; t: 
       }
     >
       <div className="space-y-4">
-        <p className="text-sm text-fg-2">
+        <p className="text-[13px] text-fg-2">
           Moves <b>{rec.name}</b> to <StatusBadge states={def.workflow?.states} status={t.to} />.
           {t.approvalPolicy && ' An approval policy applies — the change commits when approvers sign off.'}
         </p>
@@ -353,11 +341,11 @@ function ApprovalsCard({ approvals, onChange }: { approvals: Approval[]; onChang
   };
   return (
     <Card className="p-5">
-      <h3 className="text-sm font-semibold flex items-center gap-2 mb-4"><ShieldCheck className="size-4 text-accent" /> Approvals</h3>
+      <h3 className="text-[13px] font-semibold flex items-center gap-2 mb-4"><ShieldCheck className="size-4 text-fg-3" /> Approvals</h3>
       <div className="space-y-5">
         {approvals.slice(0, 3).map((a) => (
           <div key={a.id}>
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-[12px]">
               <span className="font-medium">{a.policy.name}</span>
               <Badge color={a.status === 'approved' ? '#22c55e' : a.status === 'rejected' ? '#f43f5e' : a.status === 'pending' ? '#f59e0b' : '#64748b'}>{a.status}</Badge>
             </div>
@@ -365,14 +353,14 @@ function ApprovalsCard({ approvals, onChange }: { approvals: Approval[]; onChang
             <div className="mt-3 space-y-2 relative pl-4 border-l border-line">
               {a.tasks.map((t) => (
                 <div key={t.id} className="relative">
-                  <span className={cn('absolute -left-[21px] top-1.5 size-2.5 rounded-full ring-4 ring-panel', t.status === 'approved' ? 'bg-emerald-400' : t.status === 'rejected' ? 'bg-rose-400' : t.status === 'pending' ? 'bg-amber-400 animate-pulse' : 'bg-fg-3')} />
+                  <span className={cn('absolute -left-[21px] top-1.5 size-2.5 rounded-full ring-4 ring-panel', t.status === 'approved' ? 'bg-emerald-400' : t.status === 'rejected' ? 'bg-rose-400' : t.status === 'pending' ? 'bg-amber-400' : 'bg-fg-3')} />
                   <div className="flex items-center gap-2">
                     <Avatar name={t.approver_name} color={t.avatar_color} size={22} />
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs truncate">{t.approver_name}</div>
+                      <div className="text-[12px] truncate">{t.approver_name}</div>
                       <div className="text-[10px] text-fg-3">{t.step_name} · {t.status}{t.decided_by_name && t.decided_by_name !== t.approver_name ? ` by ${t.decided_by_name}` : ''}</div>
                     </div>
-                    {t.status === 'approved' ? <CheckCircle2 className="size-4 text-emerald-400" /> : t.status === 'rejected' ? <XCircle className="size-4 text-rose-400" /> : <Clock className="size-4 text-fg-3" />}
+                    {t.status === 'approved' ? <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" /> : t.status === 'rejected' ? <XCircle className="size-4 text-rose-600 dark:text-rose-400" /> : <Clock className="size-4 text-fg-3" />}
                   </div>
                   {t.comment && <div className="text-[11px] text-fg-2 mt-1 ml-8 italic">“{t.comment}”</div>}
                   {t.status === 'pending' && a.status === 'pending' && t.approver_id === me?.id && (
@@ -407,10 +395,10 @@ function Comments({ api, id }: { api: string; id: string }) {
   };
   return (
     <Card className="p-5">
-      <h3 className="text-sm font-semibold flex items-center gap-2 mb-3"><MessageSquare className="size-4 text-accent" /> Discussion</h3>
+      <h3 className="text-[13px] font-semibold flex items-center gap-2 mb-3"><MessageSquare className="size-4 text-fg-3" /> Discussion</h3>
       <div className="relative">
         <Textarea value={body} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send(); }} rows={2} placeholder="Comment… use @name to mention" className="pr-10" />
-        <button onClick={send} className="absolute right-2 bottom-2 p-1.5 rounded-lg text-accent hover:bg-accent/10" aria-label="Send"><Send className="size-4" /></button>
+        <button onClick={send} className="absolute right-2 bottom-2 p-1.5 rounded-md text-fg-3 hover:text-fg hover:bg-hover" aria-label="Send"><Send className="size-4" /></button>
       </div>
       <div className="mt-4 space-y-3 max-h-[420px] overflow-y-auto">
         <AnimatePresence initial={false}>
@@ -418,13 +406,13 @@ function Comments({ api, id }: { api: string; id: string }) {
             <motion.div key={c.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-2.5">
               <Avatar name={c.actor_name} color={c.actor_color} size={26} />
               <div className="min-w-0">
-                <div className="text-xs"><span className="font-medium">{c.actor_name}</span> <span className="text-fg-3">{fmtRelative(c.at)}</span></div>
-                <div className="text-sm text-fg-2 whitespace-pre-wrap break-words">{c.body.split(/(@[A-Za-z]+(?: [A-Za-z]+)?)/g).map((p, i) => (p.startsWith('@') ? <span key={i} className="text-accent font-medium">{p}</span> : p))}</div>
+                <div className="text-[12px]"><span className="font-medium">{c.actor_name}</span> <span className="text-fg-3">{fmtRelative(c.at)}</span></div>
+                <div className="text-[13px] text-fg-2 whitespace-pre-wrap break-words">{c.body.split(/(@[A-Za-z]+(?: [A-Za-z]+)?)/g).map((p, i) => (p.startsWith('@') ? <span key={i} className="text-accent font-medium">{p}</span> : p))}</div>
               </div>
             </motion.div>
           ))}
         </AnimatePresence>
-        {data && !data.comments.length && <div className="text-xs text-fg-3 text-center py-4">No comments yet.</div>}
+        {data && !data.comments.length && <div className="text-[12px] text-fg-3 text-center py-4">No comments yet.</div>}
       </div>
     </Card>
   );
@@ -436,7 +424,7 @@ function Related({ api, id }: { api: string; id: string }) {
   const { data, isLoading } = useQuery<{ object: string; label: string; icon: string; color: string; via: string[]; total: number; items: Rec[]; refs: Refs }[]>({ queryKey: ['related', api, id], queryFn: () => get(`/objects/${api}/records/${id}/related`) });
   const [creating, setCreating] = useState<{ def: Def; via: string } | null>(null);
   const qc = useQueryClient();
-  if (isLoading) return <Skeleton className="h-64 rounded-2xl" />;
+  if (isLoading) return <Skeleton className="h-64 rounded-lg" />;
   if (!data?.length) return <Empty title="Nothing related yet" />;
   return (
     <div className="space-y-4">
@@ -449,17 +437,17 @@ function Related({ api, id }: { api: string; id: string }) {
           <motion.div key={g.object} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: gi * 0.04 } }}>
             <Card className="overflow-hidden">
               <div className="flex items-center gap-2 px-5 py-3 border-b border-line">
-                <span className="size-7 rounded-lg grid place-items-center" style={{ background: `${g.color}22`, color: g.color }}><Icon name={g.icon} className="size-3.5" /></span>
-                <span className="font-medium text-sm">{g.label}</span>
-                <span className="text-xs text-fg-3">{g.total}</span>
+                <span className="size-7 rounded-lg grid place-items-center bg-bg-2 border border-line text-fg-2"><Icon name={g.icon} className="size-3.5" /></span>
+                <span className="font-medium text-[13px]">{g.label}</span>
+                <span className="text-[12px] text-fg-3">{g.total}</span>
                 {canCreate && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setCreating({ def: d, via: g.via[0] })}>+ New</Button>}
               </div>
               {g.items.length ? (
-                <table className="w-full text-sm">
+                <table className="w-full text-[13px]">
                   <tbody>
                     {g.items.map((r) => (
-                      <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-fg/[.03]">
-                        <td className="px-5 py-2"><Link to={`/o/${g.object}/${r.id}`} className="hover:text-accent font-medium">{r.name}</Link></td>
+                      <tr key={r.id} className="border-b border-line/60 last:border-0 hover:bg-hover">
+                        <td className="px-5 py-2"><Link to={`/o/${g.object}/${r.id}`} className="hover:underline underline-offset-2 font-medium">{r.name}</Link></td>
                         {d.workflow && <td className="px-3 py-2"><StatusBadge states={d.workflow.states} status={r.status} /></td>}
                         {cols.map((c) => <td key={c.key} className="px-3 py-2 text-fg-2 truncate max-w-[180px]"><FieldValue f={c} v={r.data[c.key]} refs={g.refs} compact /></td>)}
                       </tr>
@@ -467,7 +455,7 @@ function Related({ api, id }: { api: string; id: string }) {
                   </tbody>
                 </table>
               ) : (
-                <div className="px-5 py-4 text-xs text-fg-3">None yet.</div>
+                <div className="px-5 py-4 text-[12px] text-fg-3">None yet.</div>
               )}
             </Card>
           </motion.div>
@@ -481,7 +469,7 @@ function Related({ api, id }: { api: string; id: string }) {
 function Timeline({ api, id, def }: { api: string; id: string; def: Def }) {
   const { data } = useQuery<{ events: { id: number; at: string; action: string; before: Record<string, unknown> | null; after: Record<string, unknown> | null; meta: Record<string, unknown> | null; actor_name: string; actor_color: string; on_behalf_name?: string; channel: string }[] }>({ queryKey: ['timeline', api, id], queryFn: () => get(`/objects/${api}/records/${id}/timeline`) });
   useUsers();
-  if (!data) return <Skeleton className="h-64 rounded-2xl" />;
+  if (!data) return <Skeleton className="h-64 rounded-lg" />;
   return (
     <Card className="p-6">
       <div className="relative pl-6 border-l border-line space-y-5">
@@ -490,25 +478,25 @@ function Timeline({ api, id, def }: { api: string; id: string; def: Def }) {
           return (
             <motion.div key={e.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0, transition: { delay: Math.min(i * 0.02, 0.4) } }} className="relative">
               <span className="absolute -left-[31px] top-0.5"><Avatar name={e.actor_name ?? 'System'} color={e.actor_color} size={18} /></span>
-              <div className="text-sm">
+              <div className="text-[13px]">
                 <span className="font-medium">{e.actor_name ?? 'System'}</span>{' '}
                 <span className="text-fg-2">{e.action.replace(/[._]/g, ' ')}</span>
                 {e.on_behalf_name && <span className="text-fg-3"> on behalf of {e.on_behalf_name}</span>}
-                <span className="text-fg-3 text-xs ml-2">{fmtRelative(e.at)} · {e.channel}</span>
+                <span className="text-fg-3 text-[12px] ml-2">{fmtRelative(e.at)} · {e.channel}</span>
               </div>
               {e.meta && typeof e.meta === 'object' && ('transition' in e.meta || 'comment' in e.meta) && (
-                <div className="text-xs text-fg-3 mt-0.5">{String((e.meta as Record<string, unknown>).transition ?? '')} {(e.meta as Record<string, unknown>).comment ? `— “${String((e.meta as Record<string, unknown>).comment)}”` : ''}</div>
+                <div className="text-[12px] text-fg-3 mt-0.5">{String((e.meta as Record<string, unknown>).transition ?? '')} {(e.meta as Record<string, unknown>).comment ? `— “${String((e.meta as Record<string, unknown>).comment)}”` : ''}</div>
               )}
               {changed.length > 0 && (
                 <div className="mt-1.5 space-y-1">
                   {changed.slice(0, 8).map((k) => {
                     const f = def.fields.find((x) => x.key === k);
                     return (
-                      <div key={k} className="text-xs flex flex-wrap items-center gap-1.5">
+                      <div key={k} className="text-[12px] flex flex-wrap items-center gap-1.5">
                         <span className="text-fg-3">{f?.label ?? k}</span>
                         <span className="line-through text-rose-400/80"><FieldValue f={f} v={e.before![k]} compact /></span>
                         <span className="text-fg-3">→</span>
-                        <span className="text-emerald-400"><FieldValue f={f} v={e.after![k]} compact /></span>
+                        <span className="text-emerald-600 dark:text-emerald-400"><FieldValue f={f} v={e.after![k]} compact /></span>
                       </div>
                     );
                   })}

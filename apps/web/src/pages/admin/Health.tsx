@@ -66,42 +66,42 @@ export default function AdminHealth() {
         {stats.map((s) => (
           <motion.div key={s.label} variants={rise}>
             <Card spotlight className="p-5">
-              <div className="text-accent [&>svg]:size-5">{s.icon}</div>
-              <div className="text-3xl font-semibold mt-3"><AnimatedNumber value={s.value} format={(n) => Math.round(n).toLocaleString('en-IN')} /></div>
-              <div className="text-xs text-fg-3 mt-1">{s.to ? <Link to={s.to} className="hover:text-accent">{s.label} →</Link> : s.label}</div>
+              <div className="text-fg-3 [&>svg]:size-4">{s.icon}</div>
+              <div className="text-[24px] font-semibold mt-3"><AnimatedNumber value={s.value} format={(n) => Math.round(n).toLocaleString('en-IN')} /></div>
+              <div className="text-[12px] text-fg-3 mt-1">{s.to ? <Link to={s.to} className="hover:underline underline-offset-2">{s.label} →</Link> : s.label}</div>
             </Card>
           </motion.div>
         ))}
       </motion.div>
       <div className="grid lg:grid-cols-2 gap-5">
         <Card className="p-5">
-          <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">{data?.issues.length ? <AlertTriangle className="size-4 text-amber-400" /> : <CheckCircle2 className="size-4 text-emerald-400" />} Configuration health</h3>
+          <h3 className="font-semibold text-[13px] mb-3 flex items-center gap-2">{data?.issues.length ? <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" /> : <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />} Configuration health</h3>
           {data?.issues.length ? (
-            <div className="space-y-2">{data.issues.map((i, k) => <div key={k} className="text-sm"><Link className="text-accent" to={`/admin/objects/${i.object}`}>{i.object}</Link> <span className="text-fg-2">{i.message}</span></div>)}</div>
+            <div className="space-y-2">{data.issues.map((i, k) => <div key={k} className="text-[13px]"><Link className="text-accent" to={`/admin/objects/${i.object}`}>{i.object}</Link> <span className="text-fg-2">{i.message}</span></div>)}</div>
           ) : (
-            <p className="text-sm text-fg-2">All {defs.length} object definitions validate: no dangling references, broken expressions or unreachable states.</p>
+            <p className="text-[13px] text-fg-2">All {defs.length} object definitions validate: no dangling references, broken expressions or unreachable states.</p>
           )}
-          {!!data?.drafts.length && <div className="mt-4 text-sm text-amber-400">Unpublished drafts: {data.drafts.map((d) => <Link key={d} className="underline mr-2" to={`/admin/objects/${d}`}>{d}</Link>)}</div>}
+          {!!data?.drafts.length && <div className="mt-4 text-[13px] text-amber-600 dark:text-amber-400">Unpublished drafts: {data.drafts.map((d) => <Link key={d} className="underline mr-2" to={`/admin/objects/${d}`}>{d}</Link>)}</div>}
         </Card>
         <Card className="p-5">
-          <h3 className="font-semibold text-sm mb-3">Runtime</h3>
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <h3 className="font-semibold text-[13px] mb-3">Runtime</h3>
+          <div className="grid grid-cols-2 gap-3 text-[13px]">
             <div className="text-fg-3">Database</div><div>{data?.db === 'pg' ? 'PostgreSQL' : 'PGlite (embedded Postgres)'}</div>
             <div className="text-fg-3">Outbox pending</div><div>{data?.events.pending ?? '—'}</div>
-            <div className="text-fg-3">Delivery failures</div><div className={data?.events.failed ? 'text-rose-400' : ''}>{data?.events.failed ?? '—'}</div>
+            <div className="text-fg-3">Delivery failures</div><div className={data?.events.failed ? 'text-rose-600 dark:text-rose-400' : ''}>{data?.events.failed ?? '—'}</div>
           </div>
         </Card>
       </div>
       <Card className="p-5">
-        <h3 className="font-semibold text-sm mb-3">Records per object</h3>
+        <h3 className="font-semibold text-[13px] mb-3">Records per object</h3>
         <div className="space-y-2">
           {defs.map((d) => {
             const n = data?.records[d.apiName] ?? 0;
             const max = Math.max(1, ...Object.values(data?.records ?? {}));
             return (
-              <div key={d.apiName} className="flex items-center gap-3 text-sm">
-                <Link to={`/admin/objects/${d.apiName}`} className="w-40 truncate hover:text-accent">{d.pluralLabel}</Link>
-                <div className="flex-1 h-2 rounded-full bg-fg/[.05] overflow-hidden"><motion.div initial={{ width: 0 }} animate={{ width: `${(n / max) * 100}%` }} transition={{ duration: 0.8 }} className="h-full rounded-full" style={{ background: d.color }} /></div>
+              <div key={d.apiName} className="flex items-center gap-3 text-[13px]">
+                <Link to={`/admin/objects/${d.apiName}`} className="w-40 truncate hover:underline underline-offset-2">{d.pluralLabel}</Link>
+                <div className="flex-1 h-1.5 rounded-full bg-bg-2 overflow-hidden"><div className="h-full rounded-full bg-fg-3" style={{ width: `${(n / max) * 100}%` }} /></div>
                 <div className="w-10 text-right tabular-nums text-fg-2">{n}</div>
               </div>
             );

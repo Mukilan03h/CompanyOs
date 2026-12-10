@@ -13,7 +13,7 @@ export type Refs = Record<string, { name: string; object?: string; number?: stri
 
 /* ================================================================== display */
 export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricted?: boolean }; v: unknown; refs?: Refs; compact?: boolean }) {
-  if (f?.restricted) return <span className="inline-flex items-center gap-1 text-fg-3 text-xs"><Lock className="size-3" /> Restricted</span>;
+  if (f?.restricted) return <span className="inline-flex items-center gap-1 text-fg-3 text-[12px]"><Lock className="size-3" /> Restricted</span>;
   if (v == null || v === '' || (Array.isArray(v) && !v.length)) return <span className="text-fg-3">—</span>;
   const t = f?.type === 'formula' ? f.formulaType ?? 'number' : f?.type;
   if (isMoneyVal(v)) return <span className="tabular-nums font-medium">{fmtMoney(v, compact)}</span>;
@@ -23,7 +23,7 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
   }
   switch (t) {
     case 'boolean':
-      return v ? <span className="inline-flex items-center gap-1 text-emerald-400"><Check className="size-4" /> Yes</span> : <span className="text-fg-3">No</span>;
+      return v ? <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><Check className="size-4" /> Yes</span> : <span className="text-fg-3">No</span>;
     case 'percent':
       return <PercentBar value={Number(v)} compact={compact} />;
     case 'date':
@@ -43,9 +43,9 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
       return (
         <span className="flex flex-wrap gap-1">
           {(v as string[]).slice(0, compact ? 3 : 99).map((x) => (
-            <span key={x} className="px-2 h-6 inline-flex items-center rounded-lg bg-fg/[.06] border border-line text-[12px]">{x}</span>
+            <span key={x} className="px-2 h-6 inline-flex items-center rounded bg-bg-2 border border-line text-[12px]">{x}</span>
           ))}
-          {compact && (v as string[]).length > 3 && <span className="text-fg-3 text-xs">+{(v as string[]).length - 3}</span>}
+          {compact && (v as string[]).length > 3 && <span className="text-fg-3 text-[12px]">+{(v as string[]).length - 3}</span>}
         </span>
       );
     case 'lookup': {
@@ -55,7 +55,7 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
           {r.name}
         </Link>
       ) : (
-        <span className="text-fg-3 font-mono text-xs">{String(v).slice(0, 8)}…</span>
+        <span className="text-fg-3 font-mono text-[12px]">{String(v).slice(0, 8)}…</span>
       );
     }
     case 'user': {
@@ -79,7 +79,7 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
       return (
         <span className="inline-flex">
           {[1, 2, 3, 4, 5].map((i) => (
-            <Star key={i} className={cn('size-4', i <= Number(v) ? 'fill-amber-400 text-amber-400' : 'text-fg-3')} />
+            <Star key={i} className={cn('size-4', i <= Number(v) ? 'fill-amber-400 text-amber-600 dark:text-amber-400' : 'text-fg-3')} />
           ))}
         </span>
       );
@@ -93,7 +93,7 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
       return <span className="tabular-nums">{fmtNum(v)}</span>;
     case 'json':
     case 'address':
-      return <code className="text-xs font-mono text-fg-2">{JSON.stringify(v)}</code>;
+      return <code className="text-[12px] font-mono text-fg-2">{JSON.stringify(v)}</code>;
     case 'long_text':
     case 'rich_text':
       return <span className="whitespace-pre-wrap leading-relaxed">{String(v)}</span>;
@@ -104,13 +104,13 @@ export function FieldValue({ f, v, refs, compact }: { f?: FieldDef & { restricte
 
 export function PercentBar({ value, compact }: { value: number; compact?: boolean }) {
   const v = Math.max(-100, Math.min(200, value));
-  const color = v < 0 ? '#ef4444' : v < 25 ? '#f59e0b' : v < 60 ? '#3b82f6' : '#10b981';
+  const color = v < 0 ? '#dc2626' : v < 15 ? '#d97706' : 'var(--fg-3)';
   return (
     <span className="inline-flex items-center gap-2 min-w-[90px]">
       <span className="tabular-nums font-medium w-12 text-right">{fmtNum(value, 1)}%</span>
       {!compact && (
-        <span className="h-1.5 flex-1 rounded-full bg-fg/10 overflow-hidden min-w-12">
-          <motion.span className="block h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, v))}%` }} transition={{ type: 'spring', stiffness: 80, damping: 18 }} />
+        <span className="h-1 flex-1 rounded-full bg-line overflow-hidden min-w-12">
+          <span className="block h-full rounded-full" style={{ background: color, width: `${Math.min(100, Math.max(0, v))}%` }} />
         </span>
       )}
     </span>
@@ -142,7 +142,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
     case 'long_text':
     case 'rich_text':
     case 'json':
-      return <Textarea className={cn(error && 'border-rose-500/70', f.type === 'json' && 'font-mono text-xs')} value={typeof value === 'object' && value ? JSON.stringify(value, null, 2) : ((value as string) ?? '')} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder={f.placeholder} rows={4} />;
+      return <Textarea className={cn(error && 'border-rose-500/70', f.type === 'json' && 'font-mono text-[12px]')} value={typeof value === 'object' && value ? JSON.stringify(value, null, 2) : ((value as string) ?? '')} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder={f.placeholder} rows={4} />;
     case 'boolean':
       return (
         <div className="h-9 flex items-center">
@@ -167,21 +167,20 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
     case 'multiselect': {
       const arr = (value as string[]) ?? [];
       return (
-        <div className={cn('flex flex-wrap gap-1.5 min-h-9 items-center', disabled && 'opacity-60')}>
+        <div className={cn('flex flex-wrap gap-1.5 min-h-8 items-center', disabled && 'opacity-60')}>
           {f.options?.map((o) => {
             const on = arr.includes(o.value);
             return (
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.94 }}
                 key={o.value}
                 disabled={disabled}
                 onClick={() => onChange(on ? arr.filter((x) => x !== o.value) : [...arr, o.value])}
-                className={cn('h-7 px-2.5 rounded-lg text-[12px] border transition', on ? 'border-transparent text-white' : 'border-line text-fg-2 hover:border-line-2')}
-                style={on ? { background: o.color ?? '#7c3aed' } : undefined}
+                className={cn('h-6 px-2 rounded text-[12px] border inline-flex items-center gap-1.5 transition-colors', on ? 'border-fg/30 bg-hover text-fg' : 'border-line text-fg-2 hover:border-line-2')}
               >
+                <span className="size-1.5 rounded-full" style={{ background: o.color ?? 'var(--fg-3)' }} />
                 {o.label}
-              </motion.button>
+              </button>
             );
           })}
         </div>
@@ -193,7 +192,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
       const m = value as { amount_minor: number; currency: string } | null;
       return (
         <div className="flex">
-          <span className="h-9 px-2.5 grid place-items-center rounded-l-xl border border-r-0 border-line bg-fg/[.06] text-xs text-fg-2 font-medium">{m?.currency ?? f.currency ?? 'INR'}</span>
+          <span className="h-8 px-2 grid place-items-center rounded-l-md border border-r-0 border-line-2 bg-bg-2 text-[11.5px] text-fg-2 font-medium">{m?.currency ?? f.currency ?? 'INR'}</span>
           <input
             type="number"
             step="0.01"
@@ -212,7 +211,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
       return (
         <div className="relative">
           <input type="number" step={f.type === 'integer' ? 1 : 'any'} className={cn(cls, 'tabular-nums', f.type === 'percent' && 'pr-8')} value={toInput(f, value)} min={f.min} max={f.max} disabled={disabled} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
-          {f.type === 'percent' && <span className="absolute right-3 top-2 text-sm text-fg-3">%</span>}
+          {f.type === 'percent' && <span className="absolute right-3 top-2 text-[13px] text-fg-3">%</span>}
         </div>
       );
     case 'rating':
@@ -220,7 +219,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
         <div className="flex h-9 items-center gap-0.5">
           {[1, 2, 3, 4, 5].map((i) => (
             <button type="button" key={i} disabled={disabled} onClick={() => onChange(i)}>
-              <Star className={cn('size-5 transition', i <= Number(value ?? 0) ? 'fill-amber-400 text-amber-400' : 'text-fg-3 hover:text-amber-300')} />
+              <Star className={cn('size-5 transition', i <= Number(value ?? 0) ? 'fill-amber-400 text-amber-600 dark:text-amber-400' : 'text-fg-3 hover:text-amber-300')} />
             </button>
           ))}
         </div>
@@ -232,7 +231,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
     case 'color':
       return (
         <div className="flex gap-2">
-          <input type="color" className="h-9 w-12 rounded-lg bg-transparent" value={(value as string) || '#7c3aed'} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+          <input type="color" className="h-8 w-12 rounded-md bg-transparent" value={(value as string) || '#7c3aed'} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
           <input className={cls} value={(value as string) ?? ''} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
         </div>
       );
@@ -243,7 +242,7 @@ export function FieldInput({ f, value, onChange, refs, disabled, error }: { f: F
     case 'formula':
     case 'rollup':
     case 'autonumber':
-      return <div className="h-9 flex items-center text-sm text-fg-2"><FieldValue f={f} v={value} refs={refs} /></div>;
+      return <div className="h-9 flex items-center text-[13px] text-fg-2"><FieldValue f={f} v={value} refs={refs} /></div>;
     default:
       return <input type={f.type === 'email' ? 'email' : f.type === 'url' ? 'url' : f.type === 'phone' ? 'tel' : 'text'} className={cls} value={(value as string) ?? ''} placeholder={f.placeholder} disabled={disabled} maxLength={f.maxLength} onChange={(e) => onChange(e.target.value)} />;
   }
@@ -255,7 +254,7 @@ function TagsInput({ value, onChange, disabled }: { value: string[]; onChange: (
     <div className={cn(inputCls, 'h-auto min-h-9 flex flex-wrap items-center gap-1.5 py-1.5')}>
       <AnimatePresence>
         {value.map((x) => (
-          <motion.span layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} key={x} className="inline-flex items-center gap-1 h-6 pl-2 pr-1 rounded-lg bg-accent/15 text-[12px]">
+          <motion.span key={x} className="inline-flex items-center gap-1 h-5 pl-1.5 pr-1 rounded bg-bg-2 border border-line text-[12px]">
             {x}
             <button type="button" onClick={() => onChange(value.filter((y) => y !== x))} disabled={disabled}>
               <X className="size-3" />
@@ -264,7 +263,7 @@ function TagsInput({ value, onChange, disabled }: { value: string[]; onChange: (
         ))}
       </AnimatePresence>
       <input
-        className="flex-1 min-w-20 bg-transparent outline-none text-sm"
+        className="flex-1 min-w-20 bg-transparent outline-none text-[13px]"
         value={t}
         disabled={disabled}
         placeholder={value.length ? '' : 'Type and press Enter'}
@@ -314,19 +313,19 @@ export function LookupInput({ object, value, onChange, refs, disabled, error }: 
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4 }} className="absolute z-30 mt-1.5 w-full glass-strong rounded-xl shadow-2xl overflow-hidden">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="absolute z-30 mt-1 w-full bg-panel border border-line rounded-md elev-lg overflow-hidden">
             <div className="flex items-center gap-2 px-3 border-b border-line">
               <Search className="size-4 text-fg-3" />
-              <input autoFocus className="h-10 bg-transparent outline-none text-sm flex-1" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input autoFocus className="h-8 bg-transparent outline-none text-[13px] flex-1" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             <div className="max-h-64 overflow-y-auto p-1">
-              {isFetching && !data.length && <div className="p-3 text-sm text-fg-3">Searching…</div>}
-              {!isFetching && !data.length && <div className="p-3 text-sm text-fg-3">No matches</div>}
+              {isFetching && !data.length && <div className="p-3 text-[13px] text-fg-3">Searching…</div>}
+              {!isFetching && !data.length && <div className="p-3 text-[13px] text-fg-3">No matches</div>}
               {data.map((r) => (
                 <button
                   type="button"
                   key={r.id}
-                  className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-fg/[.06] flex items-center gap-2"
+                  className="w-full text-left px-2 py-1.5 rounded text-[13px] hover:bg-hover flex items-center gap-2"
                   onClick={() => {
                     onChange(r.id);
                     setLabel(r.name);
@@ -335,7 +334,7 @@ export function LookupInput({ object, value, onChange, refs, disabled, error }: 
                 >
                   <span className="flex-1 truncate">{r.name}</span>
                   {r.number && <span className="text-[11px] text-fg-3 font-mono">{r.number}</span>}
-                  {r.id === value && <Check className="size-4 text-accent" />}
+                  {r.id === value && <Check className="size-4 text-fg-3" />}
                 </button>
               ))}
             </div>
@@ -363,22 +362,22 @@ export function UserInput({ value, onChange, disabled, error }: { value: string 
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute z-30 mt-1.5 w-full glass-strong rounded-xl shadow-2xl overflow-hidden">
-            <input autoFocus className="h-10 w-full px-3 bg-transparent outline-none text-sm border-b border-line" placeholder="Search people…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="absolute z-30 mt-1 w-full bg-panel border border-line rounded-md elev-lg overflow-hidden">
+            <input autoFocus className="h-10 w-full px-3 bg-transparent outline-none text-[13px] border-b border-line" placeholder="Search people…" value={q} onChange={(e) => setQ(e.target.value)} />
             <div className="max-h-64 overflow-y-auto p-1">
               {value && (
-                <button type="button" className="w-full text-left px-3 py-2 rounded-lg text-sm text-fg-3 hover:bg-fg/[.06]" onClick={() => (onChange(null), setOpen(false))}>
+                <button type="button" className="w-full text-left px-2 py-1.5 rounded text-[13px] text-fg-3 hover:bg-hover" onClick={() => (onChange(null), setOpen(false))}>
                   Clear
                 </button>
               )}
               {list.map((u) => (
-                <button type="button" key={u.id} className="w-full text-left px-3 py-1.5 rounded-lg text-sm hover:bg-fg/[.06] flex items-center gap-2" onClick={() => (onChange(u.id), setOpen(false))}>
+                <button type="button" key={u.id} className="w-full text-left px-2 py-1.5 rounded text-[13px] hover:bg-hover flex items-center gap-2" onClick={() => (onChange(u.id), setOpen(false))}>
                   <Avatar name={u.name} color={u.avatar_color} size={24} />
                   <span className="flex-1 min-w-0">
                     <span className="block truncate">{u.name}</span>
                     <span className="block text-[11px] text-fg-3 truncate">{u.title}</span>
                   </span>
-                  {u.id === value && <Check className="size-4 text-accent" />}
+                  {u.id === value && <Check className="size-4 text-fg-3" />}
                 </button>
               ))}
             </div>
@@ -437,23 +436,23 @@ export function RecordForm({
           .filter((f) => exprTest(f.visibleWhen, ctx, true, true));
         if (!fields.length) return null;
         return (
-          <motion.fieldset layout key={s.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            <legend className="text-[11px] uppercase tracking-widest font-semibold text-fg-3 mb-3">{s.title}</legend>
-            <div className={cn('grid gap-x-4 gap-y-4', s.columns === 1 ? 'grid-cols-1' : s.columns === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2')}>
+          <motion.fieldset key={s.id}>
+            <legend className="text-[12.5px] font-semibold text-fg mb-3">{s.title}</legend>
+            <div className={cn('grid gap-x-4 gap-y-3.5', s.columns === 1 ? 'grid-cols-1' : s.columns === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2')}>
               <AnimatePresence initial={false}>
                 {fields.map((f) => {
                   const req = f.required || exprTest(f.requiredWhen, ctx, false, false);
                   const ro = f.readOnly || exprTest(f.readOnlyWhen, ctx, false, false) || ['formula', 'rollup', 'autonumber'].includes(f.type);
                   const wide = ['long_text', 'rich_text', 'json', 'multiselect'].includes(f.type);
                   return (
-                    <motion.div layout key={f.key} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className={cn(wide && s.columns !== 1 && 'sm:col-span-full')}>
+                    <motion.div key={f.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className={cn(wide && s.columns !== 1 && 'sm:col-span-full')}>
                       <Label required={req} hint={f.sensitivity ? <span className="inline-flex items-center gap-1"><Lock className="size-3" />{f.sensitivity}</span> : undefined}>
                         {f.label}
                       </Label>
                       <FieldInput f={f} value={values[f.key]} onChange={(v) => onChange(f.key, v)} refs={refs} disabled={ro && !(mode === 'create' && !f.readOnly && !['formula', 'rollup'].includes(f.type))} error={errors[f.key]} />
                       <AnimatePresence>
                         {errors[f.key] ? (
-                          <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-[12px] text-rose-400 mt-1">
+                          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-[12px] text-rose-600 dark:text-rose-400 mt-1">
                             {errors[f.key]}
                           </motion.p>
                         ) : f.helpText ? (

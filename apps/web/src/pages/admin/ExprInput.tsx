@@ -85,10 +85,10 @@ export function ExprInput({ value, onChange, object, placeholder, multiline, rec
       </div>
       <AnimatePresence>
         {focus && suggestions.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute z-40 left-0 right-0 mt-1 glass-strong rounded-xl p-1 shadow-xl max-h-64 overflow-auto">
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute z-40 left-0 right-0 mt-1 bg-panel border border-line rounded-md p-1 elev-lg max-h-64 overflow-auto">
             {suggestions.map((s) => (
-              <button key={s.label} onMouseDown={(e) => { e.preventDefault(); pick(s.insert); }} className="w-full flex items-center gap-3 px-2.5 py-1.5 rounded-lg hover:bg-accent/10 text-left">
-                <span className="font-mono text-xs text-accent">{s.label}</span>
+              <button key={s.label} onMouseDown={(e) => { e.preventDefault(); pick(s.insert); }} className="w-full flex items-center gap-3 px-2.5 py-1.5 rounded hover:bg-hover text-left">
+                <span className="font-mono text-[12px] text-accent">{s.label}</span>
                 <span className="text-[11px] text-fg-3 truncate ml-auto">{s.hint}</span>
               </button>
             ))}
@@ -97,7 +97,7 @@ export function ExprInput({ value, onChange, object, placeholder, multiline, rec
       </AnimatePresence>
       <AnimatePresence mode="wait">
         {state !== 'empty' && state !== 'checking' && (
-          <motion.div key={state + (res?.error ?? '')} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className={cn('text-[11px] mt-1 flex items-center gap-1.5', state === 'error' ? 'text-rose-400' : state === 'warn' ? 'text-amber-400' : 'text-emerald-400')}>
+          <motion.div key={state + (res?.error ?? '')} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className={cn('text-[11px] mt-1 flex items-center gap-1.5', state === 'error' ? 'text-rose-600 dark:text-rose-400' : state === 'warn' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400')}>
             {state === 'ok' ? <CheckCircle2 className="size-3" /> : <AlertTriangle className="size-3" />}
             {state === 'error' ? res?.error : state === 'warn' ? `Unknown field${res!.unknown!.length > 1 ? 's' : ''}: ${res!.unknown!.join(', ')}` : `Valid${res?.identifiers?.length ? ` · uses ${res.identifiers.slice(0, 5).join(', ')}` : ''}${res && 'value' in res && res.value !== undefined ? ` · = ${JSON.stringify(res.value)}` : ''}`}
           </motion.div>

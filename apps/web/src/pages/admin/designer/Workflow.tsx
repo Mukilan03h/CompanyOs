@@ -1,4 +1,4 @@
-import { Background, BackgroundVariant, Controls, Handle, MarkerType, MiniMap, Position, ReactFlow, ReactFlowProvider, type Connection, type Edge, type Node, type NodeProps, type NodeChange, applyNodeChanges } from '@xyflow/react';
+import { Background, BackgroundVariant, Controls, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, type Connection, type Edge, type Node, type NodeProps, type NodeChange, applyNodeChanges } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { AnimatePresence, motion } from 'motion/react';
 import { Flag, Lock, Plus, Trash2 } from 'lucide-react';
@@ -19,20 +19,20 @@ type StateNodeData = { s: StateDef; initial: boolean };
 function StateNode({ data, selected }: NodeProps<Node<StateNodeData>>) {
   const { s, initial } = data;
   return (
-    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={cn('rounded-2xl px-4 py-3 min-w-[150px] border backdrop-blur-xl transition', selected ? 'shadow-[0_0_0_2px_var(--color-accent)]' : 'shadow-lg')} style={{ background: `color-mix(in oklab, ${s.color ?? '#64748b'} 18%, var(--color-panel-2))`, borderColor: `${s.color}66` }}>
-      <Handle type="target" position={Position.Left} className="!size-3 !border-2 !bg-panel" style={{ borderColor: s.color }} />
+    <div className={cn('rounded-md px-3 py-2 min-w-[140px] border bg-panel transition-shadow', selected ? 'border-accent ring-[3px] ring-accent/15' : 'border-line-2 elev-sm')}>
+      <Handle type="target" position={Position.Left} className="!size-2 !border !border-line-2 !bg-panel" />
       <div className="flex items-center gap-2">
-        <span className="size-2.5 rounded-full" style={{ background: s.color }} />
-        <span className="font-semibold text-sm">{s.label}</span>
-        {s.locked && <Lock className="size-3 text-amber-400" />}
+        <span className="size-2 rounded-full" style={{ background: s.color }} />
+        <span className="font-medium text-[12.5px]">{s.label}</span>
+        {s.locked && <Lock className="size-3 text-amber-600 dark:text-amber-400" />}
       </div>
       <div className="text-[10px] text-fg-3 mt-1 flex items-center gap-1.5 font-mono">
-        {initial && <span className="inline-flex items-center gap-0.5 text-emerald-400"><Flag className="size-2.5" />start</span>}
+        {initial && <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400"><Flag className="size-2.5" />start</span>}
         {s.category}
         {s.weight != null && <span>· {s.weight}%</span>}
       </div>
-      <Handle type="source" position={Position.Right} className="!size-3 !border-2 !bg-panel" style={{ borderColor: s.color }} />
-    </motion.div>
+      <Handle type="source" position={Position.Right} className="!size-2 !border !border-line-2 !bg-panel" />
+    </div>
   );
 }
 const nodeTypes = { state: StateNode };
@@ -60,10 +60,10 @@ function Inner({ def, set }: { def: ObjectDef; set: Setter }) {
           label: t.label,
           animated: sel?.kind === 'transition' && sel.key === t.key,
           type: 'smoothstep',
-          markerEnd: { type: MarkerType.ArrowClosed, color: t.variant === 'danger' ? '#f43f5e' : '#8b5cf6' },
-          style: { stroke: t.variant === 'danger' ? '#f43f5e' : sel?.key === t.key ? '#a78bfa' : '#8b5cf688', strokeWidth: sel?.key === t.key ? 2.5 : 1.5, strokeDasharray: t.approvalPolicy ? '6 4' : undefined },
-          labelStyle: { fill: 'var(--color-fg-2)', fontSize: 11, fontWeight: 500 },
-          labelBgStyle: { fill: 'var(--color-panel-2)' },
+          markerEnd: { type: MarkerType.ArrowClosed, color: sel?.key === t.key ? 'var(--color-accent)' : '#9ca3af' },
+          style: { stroke: sel?.key === t.key ? 'var(--color-accent)' : '#9ca3af', strokeWidth: sel?.key === t.key ? 2 : 1.25, strokeDasharray: t.approvalPolicy ? '5 4' : undefined },
+          labelStyle: { fill: 'var(--color-fg-2)', fontSize: 10.5 },
+          labelBgStyle: { fill: 'var(--color-bg)' },
           labelBgPadding: [6, 3] as [number, number],
           labelBgBorderRadius: 6,
         })),
@@ -104,15 +104,14 @@ function Inner({ def, set }: { def: ObjectDef; set: Setter }) {
 
   return (
     <div className="grid xl:grid-cols-[1fr_400px] gap-5">
-      <Card className="relative h-[620px] overflow-hidden p-0">
+      <Card className="relative h-[620px] overflow-hidden p-0 bg-bg">
         <div className="absolute z-10 top-3 left-3 flex gap-2">
           <Button size="sm" icon={<Plus className="size-3.5" />} onClick={addState}>State</Button>
-          <span className="text-[11px] text-fg-3 self-center glass rounded-lg px-2 py-1">Drag from a state's right handle to another state to create a transition</span>
+          <span className="text-[11px] text-fg-3 self-center bg-panel border border-line rounded-md px-2 py-1">Drag from a state's right handle to another state to create a transition</span>
         </div>
-        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onConnect={onConnect} onNodeClick={(_, n) => setSel({ kind: 'state', key: n.id })} onEdgeClick={(_, e) => setSel({ kind: 'transition', key: e.id.split(':')[0] })} onPaneClick={() => setSel(null)} fitView fitViewOptions={{ padding: 0.25 }} proOptions={{ hideAttribution: true }} colorMode="dark">
-          <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="rgba(148,163,184,.25)" />
+        <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onConnect={onConnect} onNodeClick={(_, n) => setSel({ kind: 'state', key: n.id })} onEdgeClick={(_, e) => setSel({ kind: 'transition', key: e.id.split(':')[0] })} onPaneClick={() => setSel(null)} fitView fitViewOptions={{ padding: 0.12, maxZoom: 1.25 }} proOptions={{ hideAttribution: true }} >
+          <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="var(--color-line-2)" />
           <Controls showInteractive={false} />
-          <MiniMap pannable zoomable nodeColor={(n) => (n.data as StateNodeData).s.color ?? '#64748b'} maskColor="rgba(0,0,0,.4)" style={{ background: 'var(--color-panel)' }} />
         </ReactFlow>
       </Card>
       <AnimatePresence mode="wait">
@@ -124,13 +123,13 @@ function Inner({ def, set }: { def: ObjectDef; set: Setter }) {
           ) : (
             <Card className="p-6 space-y-3">
               <h3 className="font-semibold">Workflow</h3>
-              <p className="text-sm text-fg-2">{wf.states.length} states · {wf.transitions.length} transitions. Click a state or an arrow to configure it.</p>
+              <p className="text-[13px] text-fg-2">{wf.states.length} states · {wf.transitions.length} transitions. Click a state or an arrow to configure it.</p>
               <div className="space-y-1">
                 {wf.transitions.map((t) => (
-                  <button key={t.key} onClick={() => setSel({ kind: 'transition', key: t.key })} className="w-full flex items-center gap-2 text-sm px-2 py-1.5 rounded-lg hover:bg-fg/[.04] text-left">
+                  <button key={t.key} onClick={() => setSel({ kind: 'transition', key: t.key })} className="w-full flex items-center gap-2 text-[13px] px-2 py-1.5 rounded-lg hover:bg-hover text-left">
                     <span className="font-medium">{t.label}</span>
-                    <span className="text-xs text-fg-3 truncate">{t.from.join(', ')} → {t.to}</span>
-                    {t.approvalPolicy && <span className="ml-auto text-[10px] text-amber-400">approval</span>}
+                    <span className="text-[12px] text-fg-3 truncate">{t.from.join(', ')} → {t.to}</span>
+                    {t.approvalPolicy && <span className="ml-auto text-[10px] text-amber-600 dark:text-amber-400">approval</span>}
                   </button>
                 ))}
               </div>
@@ -159,8 +158,8 @@ function StatePanel({ def, s, initial, setWf, onDelete }: { def: ObjectDef; s: S
         <div><Label hint="e.g. probability">Weight</Label><Input type="number" value={s.weight ?? ''} onChange={(e) => upd({ weight: e.target.value === '' ? undefined : Number(e.target.value) })} /></div>
       </div>
       <div><Label>Color</Label><div className="flex flex-wrap gap-2">{COLORS.map((c) => <button key={c} onClick={() => upd({ color: c })} className={cn('size-7 rounded-full', s.color === c && 'ring-2 ring-offset-2 ring-offset-panel ring-white/80')} style={{ background: c }} />)}</div></div>
-      <label className="flex items-center gap-3 text-sm"><Switch checked={!!s.locked} onChange={(v) => upd({ locked: v || undefined })} />Lock records in this state (no edits)</label>
-      <label className="flex items-center gap-3 text-sm"><Switch checked={initial} onChange={(v) => v && setWf((w) => ({ ...w, initial: s.key }))} />Initial state for new records</label>
+      <label className="flex items-center gap-3 text-[13px]"><Switch checked={!!s.locked} onChange={(v) => upd({ locked: v || undefined })} />Lock records in this state (no edits)</label>
+      <label className="flex items-center gap-3 text-[13px]"><Switch checked={initial} onChange={(v) => v && setWf((w) => ({ ...w, initial: s.key }))} />Initial state for new records</label>
     </Card>
   );
 }
@@ -180,7 +179,7 @@ function TransitionPanel({ def, t, setWf, onDelete }: { def: ObjectDef; t: Trans
       </div>
       <div>
         <Label>From states</Label>
-        <div className="flex flex-wrap gap-1.5">{states.map((s) => { const on = t.from.includes(s.key); return <button key={s.key} onClick={() => upd({ from: on ? t.from.filter((x) => x !== s.key) : [...t.from, s.key] })} className={cn('h-7 px-2.5 rounded-full text-xs border', on ? 'text-white border-transparent' : 'border-line text-fg-3')} style={on ? { background: s.color } : undefined}>{s.label}</button>; })}</div>
+        <div className="flex flex-wrap gap-1.5">{states.map((s) => { const on = t.from.includes(s.key); return <button key={s.key} onClick={() => upd({ from: on ? t.from.filter((x) => x !== s.key) : [...t.from, s.key] })} className={cn('h-7 px-2 rounded-md text-[12.5px] border flex items-center gap-1.5', on ? 'border-fg/25 bg-hover text-fg font-medium' : 'border-line text-fg-2')}><span className="size-1.5 rounded-full" style={{ background: s.color }} />{s.label}</button>; })}</div>
       </div>
       <div><Label hint="must be true">Guard</Label><ExprInput object={def.apiName} value={t.guard ?? ''} onChange={(v) => upd({ guard: v || undefined })} placeholder="amount > 0 && notBlank(account)" /></div>
       {t.guard && <div><Label>Message when blocked</Label><Input value={t.guardMessage ?? ''} onChange={(e) => upd({ guardMessage: e.target.value || undefined })} /></div>}
@@ -193,7 +192,7 @@ function TransitionPanel({ def, t, setWf, onDelete }: { def: ObjectDef; t: Trans
         <Label hint="empty = anyone with transition permission">Only these roles</Label>
         <div className="flex flex-wrap gap-1.5">{roles.map((r) => { const on = t.roles?.includes(r.key); return <button key={r.key} onClick={() => upd({ roles: on ? t.roles!.filter((x) => x !== r.key) : [...(t.roles ?? []), r.key] })} className={cn('h-6 px-2 rounded-md text-[11px] border', on ? 'bg-accent/20 border-accent/50 text-fg' : 'border-line text-fg-3')}>{r.label}</button>; })}</div>
       </div>
-      <label className="flex items-center gap-3 text-sm"><Switch checked={!!t.requireComment} onChange={(v) => upd({ requireComment: v || undefined })} />Ask for a comment</label>
+      <label className="flex items-center gap-3 text-[13px]"><Switch checked={!!t.requireComment} onChange={(v) => upd({ requireComment: v || undefined })} />Ask for a comment</label>
       <div><Label>Actions when it completes</Label><ActionsEditor def={def} actions={t.actions ?? []} onChange={(a) => upd({ actions: a.length ? a : undefined })} /></div>
     </Card>
   );

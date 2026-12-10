@@ -90,9 +90,9 @@ export default function Dashboards() {
           {draft.widgets.map((w) => (
             <Reorder.Item key={w.id} value={w} className={w.w === 2 ? 'col-span-2 relative' : w.w === 4 ? 'col-span-full relative' : 'relative'}>
               <div className="absolute z-10 top-2 right-2 flex gap-1">
-                <button className="p-1.5 rounded-lg glass cursor-grab" aria-label="Drag"><GripVertical className="size-3.5" /></button>
-                <button className="p-1.5 rounded-lg glass" onClick={() => setWidgetDlg(w)} aria-label="Edit"><Pencil className="size-3.5" /></button>
-                <button className="p-1.5 rounded-lg glass text-rose-400" onClick={() => setDraft({ ...draft, widgets: draft.widgets.filter((x) => x.id !== w.id) })} aria-label="Remove"><X className="size-3.5" /></button>
+                <button className="p-1.5 rounded-md bg-panel border border-line elev-sm hover:bg-hover cursor-grab" aria-label="Drag"><GripVertical className="size-3.5" /></button>
+                <button className="p-1.5 rounded-md bg-panel border border-line elev-sm hover:bg-hover" onClick={() => setWidgetDlg(w)} aria-label="Edit"><Pencil className="size-3.5" /></button>
+                <button className="p-1.5 rounded-md bg-panel border border-line elev-sm hover:bg-hover text-rose-600 dark:text-rose-400" onClick={() => setDraft({ ...draft, widgets: draft.widgets.filter((x) => x.id !== w.id) })} aria-label="Remove"><X className="size-3.5" /></button>
               </div>
               <Widget w={w} className="ring-1 ring-accent/30 ring-dashed" />
             </Reorder.Item>
@@ -102,7 +102,7 @@ export default function Dashboards() {
         <motion.div key={board.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <AnimatePresence>
             {widgets.map((w, i) => (
-              <motion.div key={w.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.04 } }} className={w.w === 2 ? 'col-span-2' : w.w === 4 ? 'col-span-full' : ''}>
+              <motion.div key={w.id} className={w.w === 2 ? 'col-span-2' : w.w === 4 ? 'col-span-full' : ''}>
                 <Widget w={w} />
               </motion.div>
             ))}

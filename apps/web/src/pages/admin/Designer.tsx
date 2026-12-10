@@ -72,7 +72,7 @@ export default function ObjectDesigner() {
     return () => clearTimeout(t);
   }, [def]); // eslint-disable-line
 
-  if (isLoading || !def || !data) return <Skeleton className="h-[70vh] rounded-3xl" />;
+  if (isLoading || !def || !data) return <Skeleton className="h-[70vh] rounded-lg" />;
 
   const openPublish = async () => {
     setDiff(await post(`/meta/objects/${api}/diff`, def));
@@ -115,18 +115,18 @@ export default function ObjectDesigner() {
 
   return (
     <div className="space-y-5 pb-24">
-      <Link to="/admin/objects" className="inline-flex items-center gap-1.5 text-xs text-fg-3 hover:text-fg"><ArrowLeft className="size-3.5" /> Objects</Link>
-      <div className="flex items-center gap-4">
-        <motion.div layoutId={`icon-${api}`} className="size-14 rounded-2xl grid place-items-center shadow-lg" style={{ background: `linear-gradient(135deg, ${def.color}, ${def.color}99)` }}><Icon name={def.icon} className="size-7 text-white" /></motion.div>
+      <Link to="/admin/objects" className="inline-flex items-center gap-1.5 text-[12px] text-fg-3 hover:text-fg"><ArrowLeft className="size-3.5" /> Objects</Link>
+      <div className="flex items-center gap-3">
+        <div className="size-9 rounded-md grid place-items-center bg-bg-2 border border-line text-fg-2"><Icon name={def.icon} className="size-4" /></div>
         <div className="flex-1 min-w-0">
-          <div className="text-xs text-fg-3 font-mono">{def.apiName} · published v{data.version} · {data.recordCount ?? 0} records</div>
-          <h1 className="text-2xl font-semibold tracking-tight">{def.pluralLabel}</h1>
+          <div className="text-[12px] text-fg-3 font-mono">{def.apiName} · published v{data.version} · {data.recordCount ?? 0} records</div>
+          <h1 className="text-[20px] font-semibold tracking-[-0.01em]">{def.pluralLabel}</h1>
         </div>
         <Link to={`/o/${api}`}><Button variant="ghost" icon={<Boxes className="size-4" />}>Open records</Button></Link>
       </div>
       <Tabs layoutId="designer-tabs" value={tab} onChange={setTab} tabs={tabs} />
       <AnimatePresence mode="wait">
-        <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
+        <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
           {tab === 'fields' && <FieldsEditor def={def} set={set} published={published!} />}
           {tab === 'layout' && <LayoutEditor def={def} set={set} />}
           {tab === 'workflow' && <WorkflowEditor def={def} set={set} />}
@@ -141,11 +141,11 @@ export default function ObjectDesigner() {
       {/* publish bar */}
       <AnimatePresence>
         {(dirty || data.draft) && (
-          <motion.div initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 30 }} className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 glass-strong rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-4 min-w-[560px]">
-            <span className="relative flex size-2.5"><span className="absolute inset-0 rounded-full bg-amber-400 animate-ping opacity-60" /><span className="relative size-2.5 rounded-full bg-amber-400" /></span>
-            <div className="text-sm flex-1">
+          <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }} transition={{ duration: 0.16 }} className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-panel border border-line rounded-lg elev-lg pl-4 pr-2 py-2 flex items-center gap-3 min-w-[520px]">
+            <span className="size-2 rounded-full bg-amber-500" />
+            <div className="text-[13px] flex-1">
               <div className="font-medium">Unpublished changes</div>
-              <div className="text-xs text-fg-3">{errors.length ? <span className="text-rose-400">{errors.length} error(s): {errors[0].message}</span> : issues.length ? `${issues.length} warning(s)` : 'Draft autosaved · only you see it until published'}</div>
+              <div className="text-[12px] text-fg-3">{errors.length ? <span className="text-rose-600 dark:text-rose-400">{errors.length} error(s): {errors[0].message}</span> : issues.length ? `${issues.length} warning(s)` : 'Draft autosaved · only you see it until published'}</div>
             </div>
             <Button variant="ghost" size="sm" icon={<Undo2 className="size-3.5" />} onClick={discard}>Discard</Button>
             <Button size="sm" icon={<Rocket className="size-3.5" />} disabled={errors.length > 0} onClick={openPublish}>Review & publish</Button>
@@ -153,19 +153,19 @@ export default function ObjectDesigner() {
         )}
       </AnimatePresence>
 
-      <Dialog open={showPublish} onClose={() => setShowPublish(false)} title={`Publish ${def.label} v${data.version + 1}`} icon={<Rocket className="size-5 text-accent" />} width={620} footer={<><Button variant="ghost" onClick={() => setShowPublish(false)}>Cancel</Button><Button loading={publishing} icon={<Rocket className="size-4" />} onClick={doPublish}>Publish now</Button></>}>
+      <Dialog open={showPublish} onClose={() => setShowPublish(false)} title={`Publish ${def.label} v${data.version + 1}`} icon={<Rocket className="size-5 text-fg-3" />} width={620} footer={<><Button variant="ghost" onClick={() => setShowPublish(false)}>Cancel</Button><Button loading={publishing} icon={<Rocket className="size-4" />} onClick={doPublish}>Publish now</Button></>}>
         <div className="space-y-4">
-          <div className="max-h-72 overflow-auto rounded-xl border border-line divide-y divide-line">
+          <div className="max-h-72 overflow-auto rounded-md border border-line divide-y divide-line">
             {diff.length ? diff.map((d, i) => (
-              <div key={i} className="px-3 py-2 text-sm flex items-center gap-2">
+              <div key={i} className="px-3 py-2 text-[13px] flex items-center gap-2">
                 <Badge color={d.change === 'added' ? '#22c55e' : d.change === 'removed' ? '#f43f5e' : '#f59e0b'}>{d.change}</Badge>
-                <span className="font-mono text-xs">{d.path}</span>
+                <span className="font-mono text-[12px]">{d.path}</span>
               </div>
-            )) : <div className="p-4 text-sm text-fg-3">No differences.</div>}
+            )) : <div className="p-4 text-[13px] text-fg-3">No differences.</div>}
           </div>
-          {issues.filter((i) => i.level === 'warning').map((w, i) => <div key={i} className="text-xs text-amber-400 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0" />{w.message}</div>)}
+          {issues.filter((i) => i.level === 'warning').map((w, i) => <div key={i} className="text-[12px] text-amber-600 dark:text-amber-400 flex gap-1.5"><AlertTriangle className="size-3.5 shrink-0" />{w.message}</div>)}
           <div><Label>Release note</Label><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="What changed and why" /></div>
-          <p className="text-xs text-fg-3">Removing a field that holds data, or a state that records are in, is blocked. In-flight records keep the workflow version they started on.</p>
+          <p className="text-[12px] text-fg-3">Removing a field that holds data, or a state that records are in, is blocked. In-flight records keep the workflow version they started on.</p>
         </div>
       </Dialog>
     </div>
@@ -193,17 +193,17 @@ function Versions({ api, current, onRolledBack }: { api: string; current: number
           <div key={v.version} className="relative">
             <span className={cn('absolute -left-[31px] top-1 size-3 rounded-full ring-4 ring-panel', v.version === current ? 'bg-accent' : 'bg-fg-3')} />
             <div className="flex items-center gap-3">
-              <button onClick={() => setOpen(open === v.version ? null : v.version)} className="font-semibold hover:text-accent">v{v.version}</button>
+              <button onClick={() => setOpen(open === v.version ? null : v.version)} className="font-semibold hover:underline underline-offset-2">v{v.version}</button>
               {v.version === current && <Badge color="#22c55e">live</Badge>}
-              <span className="text-sm text-fg-2">{v.note ?? '—'}</span>
-              <span className="text-xs text-fg-3 ml-auto">{v.published_by_name ?? 'System'} · {fmtRelative(v.published_at)} · {v.field_count} fields</span>
+              <span className="text-[13px] text-fg-2">{v.note ?? '—'}</span>
+              <span className="text-[12px] text-fg-3 ml-auto">{v.published_by_name ?? 'System'} · {fmtRelative(v.published_at)} · {v.field_count} fields</span>
               {v.version !== current && <Button size="sm" variant="ghost" icon={<Undo2 className="size-3.5" />} onClick={() => rollback(v.version)}>Roll back</Button>}
             </div>
             <AnimatePresence>
               {open === v.version && detail && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                   <div className="mt-2 space-y-1">
-                    {detail.diff.map((d, i) => <div key={i} className="text-xs flex gap-2"><span className={d.change === 'added' ? 'text-emerald-400' : d.change === 'removed' ? 'text-rose-400' : 'text-amber-400'}>{d.change === 'added' ? '+' : d.change === 'removed' ? '−' : '~'}</span><span className="font-mono">{d.path}</span></div>)}
+                    {detail.diff.map((d, i) => <div key={i} className="text-[12px] flex gap-2"><span className={d.change === 'added' ? 'text-emerald-600 dark:text-emerald-400' : d.change === 'removed' ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400'}>{d.change === 'added' ? '+' : d.change === 'removed' ? '−' : '~'}</span><span className="font-mono">{d.path}</span></div>)}
                   </div>
                 </motion.div>
               )}
@@ -241,7 +241,7 @@ function SettingsTab({ def, set, system, onDeleted }: { def: ObjectDef; set: Set
           <div className="col-span-2"><Label>Description</Label><Textarea rows={2} value={def.description ?? ''} onChange={(e) => set((d) => ({ ...d, description: e.target.value }))} /></div>
           <div className="col-span-2">
             <Label>Icon</Label>
-            <div className="grid grid-cols-10 gap-1.5">{ICON_CHOICES.map((i) => <button key={i} onClick={() => set((d) => ({ ...d, icon: i }))} className={cn('aspect-square rounded-lg grid place-items-center border', def.icon === i ? 'border-transparent text-white' : 'border-line text-fg-2')} style={def.icon === i ? { background: def.color } : undefined}><Icon name={i} className="size-4" /></button>)}</div>
+            <div className="grid grid-cols-10 gap-1.5">{ICON_CHOICES.map((i) => <button key={i} onClick={() => set((d) => ({ ...d, icon: i }))} className={cn('aspect-square rounded-lg grid place-items-center border', def.icon === i ? 'border-fg/30 bg-hover text-fg' : 'border-line text-fg-2 hover:text-fg')}><Icon name={i} className="size-4" /></button>)}</div>
           </div>
         </div>
       </Card>
@@ -249,20 +249,20 @@ function SettingsTab({ def, set, system, onDeleted }: { def: ObjectDef; set: Set
         <h3 className="font-semibold">Behaviour</h3>
         <div className="grid grid-cols-2 gap-4">
           <div><Label>Record name field</Label><Select value={def.nameField ?? ''} onChange={(e) => set((d) => ({ ...d, nameField: e.target.value || undefined }))}><option value="">— expression —</option>{def.fields.filter((f) => ['text', 'email', 'formula'].includes(f.type)).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select></div>
-          <div><Label hint="template">Record name template</Label><Input className="font-mono text-xs" value={def.recordName ?? ''} placeholder="{{account.name}} – {{title}}" onChange={(e) => set((d) => ({ ...d, recordName: e.target.value || undefined }))} /></div>
-          <div><Label hint="{YYYY} {FY} {SEQ:n}">Number pattern</Label><Input className="font-mono text-xs" value={def.numberPattern ?? ''} onChange={(e) => set((d) => ({ ...d, numberPattern: e.target.value || undefined, numberOn: d.numberOn ?? 'create' }))} /></div>
+          <div><Label hint="template">Record name template</Label><Input className="font-mono text-[12px]" value={def.recordName ?? ''} placeholder="{{account.name}} – {{title}}" onChange={(e) => set((d) => ({ ...d, recordName: e.target.value || undefined }))} /></div>
+          <div><Label hint="{YYYY} {FY} {SEQ:n}">Number pattern</Label><Input className="font-mono text-[12px]" value={def.numberPattern ?? ''} onChange={(e) => set((d) => ({ ...d, numberPattern: e.target.value || undefined, numberOn: d.numberOn ?? 'create' }))} /></div>
           <div><Label>Assign number</Label><Select value={def.numberOn ?? 'create'} onChange={(e) => set((d) => ({ ...d, numberOn: e.target.value as 'create' }))}><option value="create">On create</option><option value="action">Only by an "assign number" action</option></Select></div>
           <div><Label>Calendar date</Label><Select value={def.calendarField ?? ''} onChange={(e) => set((d) => ({ ...d, calendarField: e.target.value || undefined }))}><option value="">—</option>{dateFields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select></div>
-          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.gapFree} onChange={(v) => set((d) => ({ ...d, gapFree: v }))} /><span className="text-sm">Gap-free numbering per entity & FY</span></div>
-          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.portalVisible} onChange={(v) => set((d) => ({ ...d, portalVisible: v }))} /><span className="text-sm">Visible in customer portal</span></div>
-          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.workflow} onChange={(v) => set((d) => ({ ...d, workflow: v ? { initial: 'new', states: [{ key: 'new', label: 'New', category: 'draft', color: '#64748b', x: 0, y: 0 }, { key: 'done', label: 'Done', category: 'done', color: '#10b981', x: 300, y: 0 }], transitions: [{ key: 'complete', label: 'Complete', from: ['new'], to: 'done', variant: 'success' }] } : undefined }))} /><span className="text-sm">Has a workflow</span></div>
+          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.gapFree} onChange={(v) => set((d) => ({ ...d, gapFree: v }))} /><span className="text-[13px]">Gap-free numbering per entity & FY</span></div>
+          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.portalVisible} onChange={(v) => set((d) => ({ ...d, portalVisible: v }))} /><span className="text-[13px]">Visible in customer portal</span></div>
+          <div className="flex items-end gap-3 pb-1"><Switch checked={!!def.workflow} onChange={(v) => set((d) => ({ ...d, workflow: v ? { initial: 'new', states: [{ key: 'new', label: 'New', category: 'draft', color: '#64748b', x: 0, y: 0 }, { key: 'done', label: 'Done', category: 'done', color: '#10b981', x: 300, y: 0 }], transitions: [{ key: 'complete', label: 'Complete', from: ['new'], to: 'done', variant: 'success' }] } : undefined }))} /><span className="text-[13px]">Has a workflow</span></div>
         </div>
         {!system && (
           <div className="pt-4 border-t border-line">
             <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={remove}>Delete object</Button>
           </div>
         )}
-        {system && <p className="text-xs text-fg-3 flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />Standard object — customizable, but not deletable.</p>}
+        {system && <p className="text-[12px] text-fg-3 flex items-center gap-1.5"><CheckCircle2 className="size-3.5" />Standard object — customizable, but not deletable.</p>}
       </Card>
     </div>
   );

@@ -67,7 +67,7 @@ export function LayoutEditor({ def, set }: { def: ObjectDef; set: Setter }) {
                 <Card className="p-4">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <Input className="h-8 font-medium w-56" value={s.title} onChange={(e) => setSections((ss) => ss.map((x, i) => (i === si ? { ...x, title: e.target.value } : x)))} />
-                    <Select className="h-8 w-28 text-xs" value={s.columns ?? 2} onChange={(e) => setSections((ss) => ss.map((x, i) => (i === si ? { ...x, columns: Number(e.target.value) as 2 } : x)))}><option value={1}>1 column</option><option value={2}>2 columns</option><option value={3}>3 columns</option></Select>
+                    <Select className="h-8 w-28 text-[12px]" value={s.columns ?? 2} onChange={(e) => setSections((ss) => ss.map((x, i) => (i === si ? { ...x, columns: Number(e.target.value) as 2 } : x)))}><option value={1}>1 column</option><option value={2}>2 columns</option><option value={3}>3 columns</option></Select>
                     <div className="flex-1 min-w-48"><ExprInput object={def.apiName} value={s.visibleWhen ?? ''} onChange={(v) => setSections((ss) => ss.map((x, i) => (i === si ? { ...x, visibleWhen: v || undefined } : x)))} placeholder="Show section when… (optional)" /></div>
                     <Button size="icon" variant="ghost" onClick={() => setSections((ss) => ss.filter((_, i) => i !== si))}><Trash2 className="size-4" /></Button>
                   </div>
@@ -84,18 +84,18 @@ export function LayoutEditor({ def, set }: { def: ObjectDef; set: Setter }) {
           </div>
           {!preview && (
             <Card className="p-4 h-fit sticky top-4">
-              <div className="text-[11px] uppercase tracking-widest text-fg-3 font-semibold mb-3 flex items-center gap-1.5"><Columns2 className="size-3.5" />Unplaced fields</div>
+              <div className="text-[12px] font-medium text-fg-3 font-semibold mb-3 flex items-center gap-1.5"><Columns2 className="size-3.5" />Unplaced fields</div>
               <Droppable id={POOL}>
                 <SortableContext items={pool} strategy={verticalListSortingStrategy}>
                   <div className="space-y-2 min-h-16">
                     {pool.map((k) => <Chip key={k} id={k} label={label(k)} type={def.fields.find((f) => f.key === k)?.type} />)}
-                    {!pool.length && <div className="text-xs text-fg-3">All fields are placed. Drag one here to hide it from the form.</div>}
+                    {!pool.length && <div className="text-[12px] text-fg-3">All fields are placed. Drag one here to hide it from the form.</div>}
                   </div>
                 </SortableContext>
               </Droppable>
             </Card>
           )}
-          <DragOverlay>{active ? <div className="px-3 py-2 rounded-xl bg-accent text-white text-sm shadow-2xl rotate-2">{label(active)}</div> : null}</DragOverlay>
+          <DragOverlay>{active ? <div className="px-3 py-2 rounded-md bg-panel border border-line-2 text-[13px] elev-lg">{label(active)}</div> : null}</DragOverlay>
         </DndContext>
         {preview && <PreviewForm def={def} />}
       </div>
@@ -107,7 +107,7 @@ function PreviewForm({ def }: { def: ObjectDef }) {
   const [values, setValues] = useState<Record<string, unknown>>({});
   return (
     <Card className="p-6 h-fit sticky top-4">
-      <div className="text-xs text-fg-3 mb-4">Preview — conditions evaluate live as you type</div>
+      <div className="text-[12px] text-fg-3 mb-4">Preview — conditions evaluate live as you type</div>
       <RecordForm def={def as Def} values={values} onChange={(k, v) => setValues((s) => ({ ...s, [k]: v }))} mode="create" status={def.workflow?.initial} />
     </Card>
   );
@@ -115,13 +115,13 @@ function PreviewForm({ def }: { def: ObjectDef }) {
 
 function Droppable({ id, children }: { id: string; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
-  return <div ref={setNodeRef} className={cn('rounded-xl transition p-1 -m-1', isOver && 'bg-accent/8 ring-1 ring-accent/40')}>{children}</div>;
+  return <div ref={setNodeRef} className={cn('rounded-md transition p-1 -m-1', isOver && 'bg-accent/8 ring-1 ring-accent/40')}>{children}</div>;
 }
 
 function Chip({ id, label, type }: { id: string; label: string; type?: string }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} {...attributes} {...listeners} className={cn('flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-panel-2 text-sm cursor-grab active:cursor-grabbing select-none', isDragging && 'opacity-30')}>
+    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} {...attributes} {...listeners} className={cn('flex items-center gap-2 px-3 py-2 rounded-md border border-line bg-panel-2 text-[13px] cursor-grab active:cursor-grabbing select-none', isDragging && 'opacity-30')}>
       <GripVertical className="size-3.5 text-fg-3" />
       <span className="truncate flex-1">{label}</span>
       <span className="text-[10px] font-mono text-fg-3">{type}</span>

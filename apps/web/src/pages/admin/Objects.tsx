@@ -37,16 +37,16 @@ export default function ObjectsAdmin() {
         if (!items.length) return null;
         return (
           <div key={a.key}>
-            <div className="text-xs uppercase tracking-widest text-fg-3 font-semibold mb-3 flex items-center gap-2"><Icon name={a.icon} className="size-3.5" />{a.label}</div>
+            <div className="text-[12px] font-medium text-fg-3 font-semibold mb-3 flex items-center gap-2"><Icon name={a.icon} className="size-3.5" />{a.label}</div>
             <motion.div variants={stagger} initial="hidden" animate="show" className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
               {items.map((d) => (
                 <motion.div key={d.apiName} variants={rise}>
                   <Link to={`/admin/objects/${d.apiName}`}>
                     <Card spotlight className="p-4 hover:border-accent/40 transition group h-full">
                       <div className="flex items-start gap-3">
-                        <motion.div layoutId={`icon-${d.apiName}`} className="size-10 rounded-xl grid place-items-center shrink-0" style={{ background: `${d.color}22`, color: d.color }}><Icon name={d.icon} className="size-5" /></motion.div>
+                        <div className="size-8 rounded-md grid place-items-center shrink-0 bg-bg-2 border border-line text-fg-2"><Icon name={d.icon} className="size-4" /></div>
                         <div className="min-w-0">
-                          <div className="font-medium group-hover:text-accent transition flex items-center gap-1.5">{d.pluralLabel}{d.system && <Lock className="size-3 text-fg-3" />}</div>
+                          <div className="font-medium group-hover:underline underline-offset-2 flex items-center gap-1.5">{d.pluralLabel}{d.system && <Lock className="size-3 text-fg-3" />}</div>
                           <div className="text-[11px] font-mono text-fg-3">{d.apiName} · v{d.version}</div>
                         </div>
                       </div>
@@ -98,7 +98,7 @@ function NewObjectDialog({ open, onClose }: { open: boolean; onClose: () => void
     }
   };
   return (
-    <Dialog open={open} onClose={onClose} title="New custom object" icon={<Plus className="size-5 text-accent" />} width={600} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!label.trim()} onClick={submit}>Create object</Button></>}>
+    <Dialog open={open} onClose={onClose} title="New custom object" icon={<Plus className="size-5 text-fg-3" />} width={600} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button loading={busy} disabled={!label.trim()} onClick={submit}>Create object</Button></>}>
       <div className="grid grid-cols-2 gap-4">
         <div><Label required>Label</Label><Input autoFocus value={label} placeholder="Vendor" onChange={(e) => { setLabel(e.target.value); if (!touched) setApiName(slugify(e.target.value)); }} /></div>
         <div><Label>Plural</Label><Input value={plural} placeholder={label ? `${label}s` : 'Vendors'} onChange={(e) => setPlural(e.target.value)} /></div>
@@ -108,13 +108,13 @@ function NewObjectDialog({ open, onClose }: { open: boolean; onClose: () => void
         <div className="col-span-2"><Label hint="{YYYY} {FY} {SEQ:4}">Number pattern</Label><Input className="font-mono" placeholder="VEN-{SEQ:4}" value={numberPattern} onChange={(e) => setNumberPattern(e.target.value)} /></div>
         <div className="col-span-2">
           <Label>Color</Label>
-          <div className="flex gap-2">{COLORS.map((c) => <motion.button whileTap={{ scale: 0.85 }} key={c} onClick={() => setColor(c)} className={cn('size-7 rounded-full transition', color === c && 'ring-2 ring-offset-2 ring-offset-panel ring-white/80')} style={{ background: c }} />)}</div>
+          <div className="flex gap-2">{COLORS.map((c) => <motion.button key={c} onClick={() => setColor(c)} className={cn('size-7 rounded-full transition', color === c && 'ring-2 ring-offset-2 ring-offset-panel ring-white/80')} style={{ background: c }} />)}</div>
         </div>
         <div className="col-span-2">
           <Label>Icon</Label>
           <div className="grid grid-cols-10 gap-1.5">
             {ICON_CHOICES.map((i) => (
-              <button key={i} onClick={() => setIcon(i)} className={cn('aspect-square rounded-lg grid place-items-center border transition', icon === i ? 'border-transparent text-white' : 'border-line text-fg-2 hover:text-fg')} style={icon === i ? { background: color } : undefined}><Icon name={i} className="size-4" /></button>
+              <button key={i} onClick={() => setIcon(i)} className={cn('aspect-square rounded-lg grid place-items-center border transition', icon === i ? 'border-fg/30 bg-hover text-fg' : 'border-line text-fg-2 hover:text-fg')}><Icon name={i} className="size-4" /></button>
             ))}
           </div>
         </div>

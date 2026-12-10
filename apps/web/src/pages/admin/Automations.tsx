@@ -20,10 +20,10 @@ export default function Automations() {
           <motion.div key={i} variants={rise}>
             <Link to={`/admin/objects/${r.d.apiName}`}>
               <Card className="px-5 py-3 flex items-center gap-4 hover:border-accent/40 transition">
-                <span className="size-8 rounded-lg grid place-items-center shrink-0" style={{ background: `${r.d.color}22`, color: r.d.color }}><Icon name={r.d.icon} className="size-4" /></span>
-                <span className={r.kind === 'validation' ? 'text-rose-400' : r.kind === 'automation' ? 'text-amber-400' : 'text-violet-400'}>{r.kind === 'validation' ? <ShieldAlert className="size-4" /> : r.kind === 'automation' ? <Zap className="size-4" /> : <GitBranch className="size-4" />}</span>
+                <span className="size-8 rounded-lg grid place-items-center shrink-0 bg-bg-2 border border-line text-fg-2"><Icon name={r.d.icon} className="size-4" /></span>
+                <span className={r.kind === 'validation' ? 'text-rose-600 dark:text-rose-400' : r.kind === 'automation' ? 'text-amber-600 dark:text-amber-400' : 'text-fg-3'}>{r.kind === 'validation' ? <ShieldAlert className="size-4" /> : r.kind === 'automation' ? <Zap className="size-4" /> : <GitBranch className="size-4" />}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium">{r.name} <span className="text-fg-3 font-normal">· {r.d.label}</span></div>
+                  <div className="text-[13px] font-medium">{r.name} <span className="text-fg-3 font-normal">· {r.d.label}</span></div>
                   <div className="text-[11px] text-fg-3 font-mono truncate">on {r.when}{r.detail ? ` · ${r.detail}` : ''}</div>
                 </div>
                 {'approval' in r && r.approval && <Badge color="#f59e0b"><ShieldCheck className="size-3 inline" /> approval</Badge>}

@@ -58,7 +58,7 @@ export default function UsersAdmin() {
     <div className="flex flex-wrap gap-1.5">
       {roles.filter((r) => !!r.portal === portal).map((r) => {
         const on = value.includes(r.key);
-        return <button key={r.key} onClick={() => onChange(on ? value.filter((k) => k !== r.key) : [...value, r.key])} className={cn('h-7 px-2.5 rounded-full text-xs border', on ? 'text-white border-transparent' : 'border-line text-fg-3')} style={on ? { background: r.color ?? '#8b5cf6' } : undefined}>{r.label}</button>;
+        return <button key={r.key} onClick={() => onChange(on ? value.filter((k) => k !== r.key) : [...value, r.key])} className={cn('h-7 px-2 rounded-md text-[12.5px] border flex items-center gap-1.5', on ? 'border-fg/25 bg-hover text-fg font-medium' : 'border-line text-fg-2')}><span className="size-1.5 rounded-full" style={{ background: r.color ?? '#94a3b8' }} />{r.label}</button>;
       })}
     </div>
   );
@@ -67,12 +67,12 @@ export default function UsersAdmin() {
       <PageHeader title="Users" subtitle="In production users are provisioned from your IdP via SCIM; roles can also map from IdP groups." icon={<Users />} actions={<Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>Invite user</Button>} />
       <div className="relative w-80"><Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-fg-3" /><Input className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search people" /></div>
       <Card className="overflow-hidden">
-        <table className="w-full text-sm">
-          <thead><tr className="text-[11px] uppercase tracking-wider text-fg-3 border-b border-line text-left"><th className="px-5 py-3 font-medium">Person</th><th className="px-3 py-3 font-medium">Roles</th><th className="px-3 py-3 font-medium">Manager</th><th className="px-3 py-3 font-medium">Active</th></tr></thead>
+        <table className="w-full text-[13px]">
+          <thead><tr className="text-[12px] font-medium text-fg-3 border-b border-line text-left"><th className="px-5 py-3 font-medium">Person</th><th className="px-3 py-3 font-medium">Roles</th><th className="px-3 py-3 font-medium">Manager</th><th className="px-3 py-3 font-medium">Active</th></tr></thead>
           <tbody>
             {shown.map((x, i) => (
-              <motion.tr key={x.id} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: i * 0.01 } }} className="border-b border-line/60 last:border-0 hover:bg-fg/[.03] cursor-pointer" onClick={() => open(x.id)}>
-                <td className="px-5 py-2.5"><div className="flex items-center gap-3"><Avatar name={x.name} color={x.avatar_color} size={30} /><div><div className="font-medium">{x.name}</div><div className="text-xs text-fg-3">{x.title} · {x.email}</div></div></div></td>
+              <motion.tr key={x.id} className="border-b border-line/60 last:border-0 hover:bg-hover cursor-pointer" onClick={() => open(x.id)}>
+                <td className="px-5 py-2.5"><div className="flex items-center gap-3"><Avatar name={x.name} color={x.avatar_color} size={30} /><div><div className="font-medium">{x.name}</div><div className="text-[12px] text-fg-3">{x.title} · {x.email}</div></div></div></td>
                 <td className="px-3 py-2.5"><div className="flex flex-wrap gap-1">{x.roles.map((r) => <Badge key={r} color={roles.find((y) => y.key === r)?.color}>{roles.find((y) => y.key === r)?.label ?? r}</Badge>)}</div></td>
                 <td className="px-3 py-2.5 text-fg-2">{users.find((m) => m.id === x.manager_id)?.name ?? '—'}</td>
                 <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}><Switch checked={x.active} onChange={(v) => toggleActive(x.id, v)} /></td>
@@ -86,7 +86,7 @@ export default function UsersAdmin() {
           <div className="space-y-4">
             <div><Label>Roles</Label><RolePicker value={roleSel} onChange={setRoleSel} portal={u.kind === 'portal'} /></div>
             {u.kind !== 'portal' && <div><Label>Manager</Label><Select value={manager} onChange={(e) => setManager(e.target.value)}><option value="">—</option>{users.filter((m) => m.id !== u.id && m.kind === 'user').map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select></div>}
-            <p className="text-xs text-fg-3">Portal users can only hold portal roles; internal users can never hold portal roles.</p>
+            <p className="text-[12px] text-fg-3">Portal users can only hold portal roles; internal users can never hold portal roles.</p>
           </div>
         )}
       </Dialog>

@@ -58,32 +58,26 @@ export default function Home() {
     <div className="space-y-8">
       <PageHeader
         eyebrow={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
-        title={
-          <>
-            {greeting()}, <span className="text-gradient">{first}</span>
-          </>
-        }
-        subtitle={`${me.roleDefs.map((r) => r.label).join(' · ')} — here is what needs you today.`}
+        title={`${greeting()}, ${first}`}
+        subtitle={me.roleDefs.map((r) => r.label).join(', ')}
       />
 
-      <div className="grid lg:grid-cols-[1fr_360px] gap-6">
+      <div className="grid lg:grid-cols-[1fr_320px] gap-5">
         <div className="space-y-4 min-w-0">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-fg-2 flex items-center gap-2">
-              <LayoutDashboard className="size-4" /> {board?.name ?? 'Dashboard'}
-            </h2>
-            <Link to="/dashboards" className="text-xs text-accent hover:underline inline-flex items-center gap-1">
+            <h2 className="text-[13px] font-semibold">{board?.name ?? 'Dashboard'}</h2>
+            <Link to="/dashboards" className="text-[12.5px] text-fg-2 hover:text-fg inline-flex items-center gap-1">
               All dashboards <ArrowRight className="size-3" />
             </Link>
           </div>
           {isLoading ? (
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
               {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-32 rounded-2xl" />
+                <Skeleton key={i} className="h-32 rounded-lg" />
               ))}
             </div>
           ) : board ? (
-            <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 xl:grid-cols-4 gap-3">
               {board.widgets.map((w) => (
                 <motion.div key={w.id} variants={rise} className={w.w === 2 ? 'col-span-2' : w.w === 4 ? 'col-span-full' : ''}>
                   <Widget w={w} />
@@ -98,28 +92,26 @@ export default function Home() {
         </div>
 
         <div className="space-y-4">
-          <Card className="p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold flex items-center gap-2">
-                <Inbox className="size-4 text-accent" /> Waiting on you
-              </h2>
-              {inbox.length > 0 && <Badge color="#f43f5e">{inbox.length}</Badge>}
+          <Card className="overflow-hidden">
+            <div className="flex items-center justify-between px-4 h-10 border-b border-line">
+              <h2 className="text-[13px] font-semibold">Waiting on you</h2>
+              {inbox.length > 0 && <span className="text-[12px] text-fg-3 tabular-nums">{inbox.length}</span>}
             </div>
             {inbox.length === 0 ? (
-              <div className="py-8 text-center text-sm text-fg-3">
-                <CheckCircle2 className="size-8 mx-auto mb-2 text-emerald-400" />
-                Inbox zero. Nicely done.
+              <div className="py-8 text-center text-[13px] text-fg-3">
+                <CheckCircle2 className="size-5 mx-auto mb-2" />
+                Nothing needs your approval.
               </div>
             ) : (
-              <div className="space-y-1">
-                {inbox.slice(0, 6).map((a, i) => (
-                  <motion.div key={a.task_id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0, transition: { delay: i * 0.05 } }}>
-                    <Link to="/approvals" className="flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-fg/[.04]">
-                      <div className="size-8 rounded-lg grid place-items-center shrink-0" style={{ background: `${a.object_color}22`, color: a.object_color }}>
+              <div>
+                {inbox.slice(0, 6).map((a) => (
+                  <motion.div key={a.task_id}>
+                    <Link to="/approvals" className="flex items-center gap-3 px-4 py-2 border-b border-line last:border-0 hover:bg-hover">
+                      <div className="size-7 rounded-md grid place-items-center shrink-0 bg-bg-2 border border-line text-fg-2">
                         <Icon name={a.object_icon} className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm truncate">{a.record_name}</div>
+                        <div className="text-[13px] truncate">{a.record_name}</div>
                         <div className="text-[11px] text-fg-3 truncate">
                           {a.transition_label} · {a.requested_by_name} · {fmtRelative(a.requested_at)}
                         </div>
@@ -131,15 +123,15 @@ export default function Home() {
             )}
           </Card>
 
-          <Card className="p-5">
-            <h2 className="text-sm font-semibold mb-3">Jump to</h2>
-            <div className="grid grid-cols-2 gap-2">
+          <Card className="overflow-hidden">
+            <div className="px-4 h-10 border-b border-line flex items-center"><h2 className="text-[13px] font-semibold">Shortcuts</h2></div>
+            <div className="grid grid-cols-2 p-1.5">
               {defs
                 .filter((d) => me.objects[d.apiName]?.read !== 'none')
                 .slice(0, 10)
                 .map((d) => (
-                  <Link key={d.apiName} to={`/o/${d.apiName}`} className="flex items-center gap-2 p-2 rounded-xl hover:bg-fg/[.04] text-sm">
-                    <span className="size-7 rounded-lg grid place-items-center" style={{ background: `${d.color}22`, color: d.color }}>
+                  <Link key={d.apiName} to={`/o/${d.apiName}`} className="flex items-center gap-2 h-8 px-2.5 rounded hover:bg-hover text-[13px] text-fg-2 hover:text-fg">
+                    <span className="size-7 rounded-lg grid place-items-center bg-bg-2 border border-line text-fg-2">
                       <Icon name={d.icon} className="size-3.5" />
                     </span>
                     <span className="truncate">{d.pluralLabel}</span>
@@ -160,7 +152,7 @@ function PortalHome() {
   const visible = defs.filter((d) => me?.objects[d.apiName]?.read !== 'none');
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Customer portal" title={<>Welcome, <span className="text-gradient">{me?.name.split(' ')[0]}</span></>} subtitle="Your projects, milestones awaiting acceptance and invoices — in one place." />
+      <PageHeader eyebrow="Customer portal" title={`Welcome, ${me?.name.split(' ')[0]}`} subtitle="Your projects, milestones awaiting acceptance and invoices — in one place." />
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {visible.map((d) => (
           <PortalList key={d.apiName} api={d.apiName} />
@@ -178,7 +170,7 @@ function PortalList({ api }: { api: string }) {
   return (
     <Card className="p-5">
       <div className="flex items-center gap-2 mb-3">
-        <span className="size-8 rounded-lg grid place-items-center" style={{ background: `${def.color}22`, color: def.color }}>
+        <span className="size-8 rounded-lg grid place-items-center bg-bg-2 border border-line text-fg-2">
           <Icon name={def.icon} className="size-4" />
         </span>
         <Link to={`/o/${api}`} className="font-semibold hover:underline">
@@ -186,12 +178,12 @@ function PortalList({ api }: { api: string }) {
         </Link>
       </div>
       {(data?.items ?? []).map((r) => (
-        <Link key={r.id} to={`/o/${api}/${r.id}`} className="flex items-center gap-2 py-2 border-t border-line text-sm hover:text-accent">
+        <Link key={r.id} to={`/o/${api}/${r.id}`} className="flex items-center gap-2 py-2 border-t border-line text-[13px] hover:underline underline-offset-2">
           <span className="truncate flex-1">{r.name}</span>
           <StatusBadge states={def.workflow?.states} status={r.status} />
         </Link>
       ))}
-      {data && !data.items.length && <div className="text-sm text-fg-3">Nothing shared yet.</div>}
+      {data && !data.items.length && <div className="text-[13px] text-fg-3">Nothing shared yet.</div>}
     </Card>
   );
 }

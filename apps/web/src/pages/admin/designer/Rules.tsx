@@ -44,9 +44,9 @@ export function RulesEditor({ def, set }: { def: ObjectDef; set: Setter }) {
         <motion.div key={r.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
           <Card className={cn('overflow-hidden', !r.active && 'opacity-60')}>
             <button onClick={() => setOpen(open === r.id ? null : r.id)} className="w-full flex items-center gap-3 px-5 py-3.5 text-left">
-              <span className={cn('size-8 rounded-lg grid place-items-center', r.kind === 'validation' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400')}>{r.kind === 'validation' ? <ShieldAlert className="size-4" /> : <Zap className="size-4" />}</span>
+              <span className={cn('size-8 rounded-lg grid place-items-center', r.kind === 'validation' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400')}>{r.kind === 'validation' ? <ShieldAlert className="size-4" /> : <Zap className="size-4" />}</span>
               <div className="min-w-0 flex-1">
-                <div className="font-medium text-sm">{r.name}</div>
+                <div className="font-medium text-[13px]">{r.name}</div>
                 <div className="text-[11px] text-fg-3 font-mono truncate">on {r.trigger} · {r.condition || 'always'}</div>
               </div>
               {r.actions?.length ? <Badge color="#f59e0b" dot={false}>{r.actions.length} action{r.actions.length > 1 ? 's' : ''}</Badge> : null}
@@ -104,9 +104,9 @@ function RuleForm({ def, r, onChange, onRemove }: { def: ObjectDef; r: RuleDef; 
       </div>
       <AnimatePresence>
         {sim && (
-          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-xl bg-fg/[.03] border border-line p-3 text-sm">
-            <div><b className={sim.matched ? 'text-amber-400' : 'text-emerald-400'}>{sim.matched}</b> of {sim.evaluated} records {sim.label}.</div>
-            <div className="mt-2 flex flex-wrap gap-1.5">{sim.sample.map((s) => <Link key={s.id} to={`/o/${def.apiName}/${s.id}`} target="_blank" className="text-[11px] px-2 py-0.5 rounded-md bg-fg/[.05] hover:text-accent">{s.name}</Link>)}</div>
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-md bg-bg-2 border border-line p-3 text-[13px]">
+            <div><b className={sim.matched ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}>{sim.matched}</b> of {sim.evaluated} records {sim.label}.</div>
+            <div className="mt-2 flex flex-wrap gap-1.5">{sim.sample.map((s) => <Link key={s.id} to={`/o/${def.apiName}/${s.id}`} target="_blank" className="text-[11px] px-2 py-0.5 rounded-md bg-bg-2 hover:underline underline-offset-2">{s.name}</Link>)}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -140,42 +140,42 @@ export function ActionsEditor({ def, actions, onChange }: { def: ObjectDef; acti
         {actions.map((a, i) => {
           const m = ACTION_META[a.type];
           return (
-            <motion.div key={i} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, height: 0 }} className="rounded-xl border border-line p-3 bg-panel-2/60">
+            <motion.div key={i} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, height: 0 }} className="rounded-md border border-line p-3 bg-panel-2/60">
               <div className="flex items-center gap-2 mb-2">
-                <span className="size-6 rounded-md grid place-items-center" style={{ background: `${m.color}22`, color: m.color }}>{m.icon}</span>
-                <span className="text-sm font-medium">{m.label}</span>
+                <span className="size-6 rounded-md grid place-items-center bg-bg-2 border border-line text-fg-2">{m.icon}</span>
+                <span className="text-[13px] font-medium">{m.label}</span>
                 <button className="ml-auto text-fg-3 hover:text-rose-400" onClick={() => onChange(actions.filter((_, j) => j !== i))}><X className="size-4" /></button>
               </div>
               {a.type === 'set_field' && (
                 <div className="grid grid-cols-[180px_1fr] gap-2">
-                  <Select className="h-8 text-xs" value={a.field} onChange={(e) => setA(i, { ...a, field: e.target.value })}>{def.fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select>
+                  <Select className="h-8 text-[12px]" value={a.field} onChange={(e) => setA(i, { ...a, field: e.target.value })}>{def.fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select>
                   <ExprInput object={def.apiName} value={a.value} onChange={(v) => setA(i, { ...a, value: v })} placeholder="expression, e.g. $today" />
                 </div>
               )}
               {a.type === 'notify' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-[140px_1fr] gap-2">
-                    <Select className="h-8 text-xs" value={a.to.kind} onChange={(e) => setA(i, { ...a, to: { kind: e.target.value as Recipient['kind'] } })}>{RECIPIENTS.map((k) => <option key={k}>{k}</option>)}</Select>
-                    {a.to.kind === 'role' ? <Select className="h-8 text-xs" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })}><option value="">Choose role…</option>{roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</Select> : a.to.kind === 'field' ? <Select className="h-8 text-xs" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })}><option value="">Choose field…</option>{def.fields.filter((f) => f.type === 'user').map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select> : a.to.kind === 'user' ? <Input className="h-8 text-xs" placeholder="user id" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })} /> : <div />}
+                    <Select className="h-8 text-[12px]" value={a.to.kind} onChange={(e) => setA(i, { ...a, to: { kind: e.target.value as Recipient['kind'] } })}>{RECIPIENTS.map((k) => <option key={k}>{k}</option>)}</Select>
+                    {a.to.kind === 'role' ? <Select className="h-8 text-[12px]" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })}><option value="">Choose role…</option>{roles.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</Select> : a.to.kind === 'field' ? <Select className="h-8 text-[12px]" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })}><option value="">Choose field…</option>{def.fields.filter((f) => f.type === 'user').map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}</Select> : a.to.kind === 'user' ? <Input className="h-8 text-[12px]" placeholder="user id" value={a.to.value ?? ''} onChange={(e) => setA(i, { ...a, to: { ...a.to, value: e.target.value } })} /> : <div />}
                   </div>
-                  <Input className="h-8 text-xs" value={a.title} onChange={(e) => setA(i, { ...a, title: e.target.value })} placeholder="Title — supports {{expressions}}" />
-                  <Textarea rows={2} className="text-xs" value={a.body ?? ''} onChange={(e) => setA(i, { ...a, body: e.target.value || undefined })} placeholder="Body (optional)" />
+                  <Input className="h-8 text-[12px]" value={a.title} onChange={(e) => setA(i, { ...a, title: e.target.value })} placeholder="Title — supports {{expressions}}" />
+                  <Textarea rows={2} className="text-[12px]" value={a.body ?? ''} onChange={(e) => setA(i, { ...a, body: e.target.value || undefined })} placeholder="Body (optional)" />
                 </div>
               )}
               {a.type === 'create_record' && <CreateRecordAction def={def} a={a} onChange={(n) => setA(i, n)} />}
               {(a.type === 'update_parent' || a.type === 'run_transition') && (
                 <div className="space-y-2">
-                  <Select className="h-8 text-xs" value={a.via} onChange={(e) => setA(i, { ...a, via: e.target.value })}><option value="">Via lookup…</option>{parents.map((f) => <option key={f.key} value={f.key}>{f.label} → {f.lookupObject}</option>)}</Select>
+                  <Select className="h-8 text-[12px]" value={a.via} onChange={(e) => setA(i, { ...a, via: e.target.value })}><option value="">Via lookup…</option>{parents.map((f) => <option key={f.key} value={f.key}>{f.label} → {f.lookupObject}</option>)}</Select>
                   {a.type === 'run_transition' ? (
-                    <Select className="h-8 text-xs" value={a.transition} onChange={(e) => setA(i, { ...a, transition: e.target.value })}><option value="">Transition…</option>{defs.find((d) => d.apiName === parents.find((p) => p.key === a.via)?.lookupObject)?.workflow?.transitions.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</Select>
+                    <Select className="h-8 text-[12px]" value={a.transition} onChange={(e) => setA(i, { ...a, transition: e.target.value })}><option value="">Transition…</option>{defs.find((d) => d.apiName === parents.find((p) => p.key === a.via)?.lookupObject)?.workflow?.transitions.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</Select>
                   ) : (
                     <ValuesMap object={parents.find((p) => p.key === a.via)?.lookupObject} ctxObject={def.apiName} values={a.values} onChange={(v) => setA(i, { ...a, values: v })} />
                   )}
                 </div>
               )}
-              {a.type === 'emit_event' && <Input className="h-8 text-xs font-mono" value={a.event} onChange={(e) => setA(i, { ...a, event: e.target.value })} />}
-              {a.type === 'webhook' && <Input className="h-8 text-xs font-mono" value={a.url} onChange={(e) => setA(i, { ...a, url: e.target.value })} />}
-              {a.type === 'assign_number' && <div className="text-xs text-fg-3">Assigns the next {def.gapFree ? 'gap-free ' : ''}number from “{def.numberPattern ?? '—'}”.</div>}
+              {a.type === 'emit_event' && <Input className="h-8 text-[12px] font-mono" value={a.event} onChange={(e) => setA(i, { ...a, event: e.target.value })} />}
+              {a.type === 'webhook' && <Input className="h-8 text-[12px] font-mono" value={a.url} onChange={(e) => setA(i, { ...a, url: e.target.value })} />}
+              {a.type === 'assign_number' && <div className="text-[12px] text-fg-3">Assigns the next {def.gapFree ? 'gap-free ' : ''}number from “{def.numberPattern ?? '—'}”.</div>}
             </motion.div>
           );
         })}
@@ -183,7 +183,7 @@ export function ActionsEditor({ def, actions, onChange }: { def: ObjectDef; acti
       {adding ? (
         <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className="grid grid-cols-2 gap-1.5">
           {(Object.keys(ACTION_META) as Action['type'][]).map((t) => (
-            <button key={t} onClick={() => { onChange([...actions, make(t)]); setAdding(false); }} className="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-line hover:border-accent/50 text-xs text-left">
+            <button key={t} onClick={() => { onChange([...actions, make(t)]); setAdding(false); }} className="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-line hover:border-accent/50 text-[12px] text-left">
               <span style={{ color: ACTION_META[t].color }}>{ACTION_META[t].icon}</span>{ACTION_META[t].label}
             </button>
           ))}
@@ -200,13 +200,13 @@ function CreateRecordAction({ def, a, onChange }: { def: ObjectDef; a: Extract<A
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        <Select className="h-8 text-xs" value={a.object} onChange={(e) => onChange({ ...a, object: e.target.value, values: {} })}>{defs.map((d) => <option key={d.apiName} value={d.apiName}>{d.label}</option>)}</Select>
-        <Input className="h-8 text-xs font-mono" placeholder="bind as (optional)" value={a.as ?? ''} onChange={(e) => onChange({ ...a, as: e.target.value || undefined })} />
+        <Select className="h-8 text-[12px]" value={a.object} onChange={(e) => onChange({ ...a, object: e.target.value, values: {} })}>{defs.map((d) => <option key={d.apiName} value={d.apiName}>{d.label}</option>)}</Select>
+        <Input className="h-8 text-[12px] font-mono" placeholder="bind as (optional)" value={a.as ?? ''} onChange={(e) => onChange({ ...a, as: e.target.value || undefined })} />
       </div>
       <ValuesMap object={a.object} ctxObject={def.apiName} values={a.values} onChange={(v) => onChange({ ...a, values: v })} />
       <div className="grid grid-cols-2 gap-2">
-        <Input className="h-8 text-xs font-mono" placeholder='once key, e.g. "proj-" + id' value={a.onceKey ?? ''} onChange={(e) => onChange({ ...a, onceKey: e.target.value || undefined })} />
-        <Input className="h-8 text-xs font-mono" placeholder="for each (list expression)" value={a.forEach ?? ''} onChange={(e) => onChange({ ...a, forEach: e.target.value || undefined })} />
+        <Input className="h-8 text-[12px] font-mono" placeholder='once key, e.g. "proj-" + id' value={a.onceKey ?? ''} onChange={(e) => onChange({ ...a, onceKey: e.target.value || undefined })} />
+        <Input className="h-8 text-[12px] font-mono" placeholder="for each (list expression)" value={a.forEach ?? ''} onChange={(e) => onChange({ ...a, forEach: e.target.value || undefined })} />
       </div>
     </div>
   );
@@ -221,12 +221,12 @@ function ValuesMap({ object, ctxObject, values, onChange }: { object?: string; c
     <div className="space-y-1.5 pl-3 border-l-2 border-line">
       {Object.entries(values).map(([key, v]) => (
         <div key={key} className="grid grid-cols-[140px_1fr_20px] gap-2 items-start">
-          <span className="text-xs text-fg-2 pt-2 truncate">{target?.fields.find((f) => f.key === key)?.label ?? key}</span>
+          <span className="text-[12px] text-fg-2 pt-2 truncate">{target?.fields.find((f) => f.key === key)?.label ?? key}</span>
           <ExprInput object={ctxObject} value={v} onChange={(nv) => onChange({ ...values, [key]: nv })} />
           <button className="text-fg-3 hover:text-rose-400 pt-2" onClick={() => { const n = { ...values }; delete n[key]; onChange(n); }}><X className="size-3.5" /></button>
         </div>
       ))}
-      <Select className="h-7 text-xs w-56" value={k} onChange={(e) => { if (e.target.value) onChange({ ...values, [e.target.value]: '' }); setK(''); }}>
+      <Select className="h-7 text-[12px] w-56" value={k} onChange={(e) => { if (e.target.value) onChange({ ...values, [e.target.value]: '' }); setK(''); }}>
         <option value="">+ set a field on {target?.label ?? 'target'}…</option>
         {fields.filter((f) => !(f.key in values)).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
       </Select>

@@ -8,7 +8,7 @@ import { ApiError, auth, get, post } from '@/lib/api';
 import { cn, fmtDate } from '@/lib/format';
 import { Icon } from '@/lib/icon';
 import { useDef, useMe, type Def } from '@/lib/meta';
-import { Avatar, Badge, Button, Drawer, Empty, Input, PageHeader, Skeleton, Tabs } from '@/components/ui';
+import { Avatar, Badge, Button, Drawer, Empty, Input, PageHeader, Segmented, Skeleton, Spinner } from '@/components/ui';
 import { FieldValue, RecordForm, StatusBadge, toPayload, type Refs } from '@/components/fields';
 import { useUsers } from '@/lib/meta';
 
@@ -98,52 +98,49 @@ export default function ObjectList() {
         }
       />
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-fg-3" />
-          <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder={`Search ${def.pluralLabel.toLowerCase()}…`} className="pl-9" />
+        <div className="relative w-64">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-fg-3" />
+          <Input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search…" className="pl-8" />
         </div>
         {states.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {states.map((s) => {
               const on = status.includes(s.key);
               return (
-                <motion.button
+                <button
                   key={s.key}
-                  whileTap={{ scale: 0.94 }}
                   onClick={() => { setStatus(on ? status.filter((x) => x !== s.key) : [...status, s.key]); setPage(0); }}
-                  className={cn('h-7 px-2.5 rounded-full text-xs border transition flex items-center gap-1.5', on ? 'border-transparent text-white' : 'border-line text-fg-2 hover:text-fg')}
-                  style={on ? { background: s.color ?? 'var(--color-accent)' } : undefined}
+                  className={cn('h-7 px-2 rounded-md text-[12.5px] border transition-colors flex items-center gap-1.5', on ? 'border-fg/25 bg-hover text-fg font-medium' : 'border-line bg-panel text-fg-2 hover:border-line-2')}
                 >
-                  {!on && <span className="size-1.5 rounded-full" style={{ background: s.color }} />}
+                  <span className="size-1.5 rounded-full" style={{ background: s.color }} />
                   {s.label}
-                </motion.button>
+                </button>
               );
             })}
             {status.length > 0 && (
-              <button onClick={() => setStatus([])} className="h-7 px-2 text-xs text-fg-3 hover:text-fg flex items-center gap-1">
+              <button onClick={() => setStatus([])} className="h-7 px-2 text-[12px] text-fg-3 hover:text-fg flex items-center gap-1">
                 <X className="size-3" /> Clear
               </button>
             )}
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
-          {isFetching && <span className="size-3 rounded-full border-2 border-accent border-t-transparent animate-spin" />}
-          <Tabs
-            layoutId="view-tabs"
+          {isFetching && <Spinner className="size-3.5" />}
+          <Segmented
             value={view}
             onChange={setView}
-            tabs={[
-              { key: 'table' as View, label: 'Table', icon: <Table2 className="size-3.5" /> },
-              ...(def.workflow ? [{ key: 'kanban' as View, label: 'Board', icon: <Kanban className="size-3.5" /> }] : []),
-              ...(def.fields.some((f) => f.type === 'date') ? [{ key: 'calendar' as View, label: 'Calendar', icon: <CalendarDays className="size-3.5" /> }] : []),
+            options={[
+              { key: 'table' as View, label: 'Table', icon: <Table2 /> },
+              ...(def.workflow ? [{ key: 'kanban' as View, label: 'Board', icon: <Kanban /> }] : []),
+              ...(def.fields.some((f) => f.type === 'date') ? [{ key: 'calendar' as View, label: 'Calendar', icon: <CalendarDays /> }] : []),
             ]}
           />
         </div>
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
+        <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
           {!data ? (
-            <Skeleton className="h-96 rounded-2xl" />
+            <Skeleton className="h-96 rounded-lg" />
           ) : view === 'table' ? (
             <TableView def={def} data={data} sort={sort} setSort={setSort} page={page} setPage={setPage} />
           ) : view === 'kanban' ? (
@@ -173,7 +170,7 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
   const userName = (id?: string | null) => users.find((u) => u.id === id);
   if (!data.items.length) return <Empty title={`No ${def.pluralLabel.toLowerCase()} match`} icon={<Icon name={def.icon} />}>Try a different filter, or create one.</Empty>;
   const SortH = ({ k, children, className }: { k: string; children: React.ReactNode; className?: string }) => (
-    <th className={cn('px-4 py-3 font-medium cursor-pointer select-none whitespace-nowrap hover:text-fg', className)} onClick={() => setSort(sort === k ? `-${k}` : k)}>
+    <th className={cn('px-3 h-8 font-medium cursor-pointer select-none whitespace-nowrap hover:text-fg', className)} onClick={() => setSort(sort === k ? `-${k}` : k)}>
       <span className="inline-flex items-center gap-1">
         {children}
         {sort === k ? <ArrowUp className="size-3" /> : sort === `-${k}` ? <ArrowDown className="size-3" /> : null}
@@ -181,11 +178,11 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
     </th>
   );
   return (
-    <div className="glass rounded-2xl overflow-hidden">
+    <div className="bg-panel border border-line rounded-lg elev-sm overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-[13px]">
           <thead>
-            <tr className="text-left text-[11px] uppercase tracking-wider text-fg-3 border-b border-line">
+            <tr className="text-left text-[12px] text-fg-3 border-b border-line bg-bg">
               <SortH k="name">Name</SortH>
               {def.workflow && <SortH k="status">Status</SortH>}
               {cols.map((c) => (
@@ -193,7 +190,7 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
                   {c.label}
                 </SortH>
               ))}
-              <th className="px-4 py-3 font-medium">Owner</th>
+              <th className="px-3 h-8 font-medium">Owner</th>
               <SortH k="updated_at" className="text-right">Updated</SortH>
             </tr>
           </thead>
@@ -203,17 +200,15 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
               return (
                 <motion.tr
                   key={r.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.012, 0.3) } }}
                   onClick={() => nav(`/o/${def.apiName}/${r.id}`)}
-                  className="border-b border-line/60 last:border-0 hover:bg-fg/[.03] cursor-pointer group"
+                  className="border-b border-line/60 last:border-0 hover:bg-hover cursor-pointer group"
                 >
-                  <td className="px-4 py-2.5 max-w-[320px]">
-                    <div className="font-medium truncate group-hover:text-accent transition">{r.name}</div>
+                  <td className="px-3 py-2 max-w-[320px]">
+                    <div className="font-medium truncate group-hover:underline underline-offset-2">{r.name}</div>
                     {r.number && <div className="text-[11px] text-fg-3 font-mono">{r.number}</div>}
                   </td>
                   {def.workflow && (
-                    <td className="px-4 py-2.5">
+                    <td className="px-3 py-2">
                       <div className="flex items-center gap-1.5">
                         <StatusBadge states={def.workflow.states} status={r.status} />
                         {r.pending_approval_id && <Badge color="#f59e0b">Approval</Badge>}
@@ -221,12 +216,12 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
                     </td>
                   )}
                   {cols.map((c) => (
-                    <td key={c.key} className={cn('px-4 py-2.5 max-w-[240px] truncate', (['money', 'integer', 'decimal', 'percent', 'rollup'].includes(c.type) || c.formulaType === 'money') && 'text-right tabular-nums')}>
+                    <td key={c.key} className={cn('px-3 py-2 max-w-[240px] truncate', (['money', 'integer', 'decimal', 'percent', 'rollup'].includes(c.type) || c.formulaType === 'money') && 'text-right tabular-nums')}>
                       <FieldValue f={c} v={r.data[c.key]} refs={data.refs} compact />
                     </td>
                   ))}
-                  <td className="px-4 py-2.5">{owner && <span className="inline-flex items-center gap-2 text-fg-2"><Avatar name={owner.name} color={owner.avatar_color} size={22} /><span className="truncate max-w-[110px]">{owner.name}</span></span>}</td>
-                  <td className="px-4 py-2.5 text-right text-fg-3 whitespace-nowrap">{fmtDate(r.updated_at, { day: 'numeric', month: 'short' })}</td>
+                  <td className="px-3 py-2">{owner && <span className="inline-flex items-center gap-2 text-fg-2"><Avatar name={owner.name} color={owner.avatar_color} size={22} /><span className="truncate max-w-[110px]">{owner.name}</span></span>}</td>
+                  <td className="px-3 py-2 text-right text-fg-3 whitespace-nowrap">{fmtDate(r.updated_at, { day: 'numeric', month: 'short' })}</td>
                 </motion.tr>
               );
             })}
@@ -234,7 +229,7 @@ function TableView({ def, data, sort, setSort, page, setPage }: { def: Def; data
         </table>
       </div>
       {data.total > 50 && (
-        <div className="flex items-center justify-between px-4 py-2.5 border-t border-line text-xs text-fg-3">
+        <div className="flex items-center justify-between px-3 py-2 border-t border-line text-[12px] text-fg-3">
           <span>
             {page * 50 + 1}–{Math.min((page + 1) * 50, data.total)} of {data.total}
           </span>
@@ -287,31 +282,29 @@ function KanbanView({ def, data }: { def: Def; data: ListResp }) {
             onDragOver={(e) => { e.preventDefault(); setOver(s.key); }}
             onDragLeave={() => setOver((o) => (o === s.key ? null : o))}
             onDrop={(e) => { const r = data.items.find((x) => x.id === e.dataTransfer.getData('id')); if (r) drop(r, s.key); }}
-            className={cn('w-72 shrink-0 rounded-2xl p-2 transition border', over === s.key ? 'bg-accent/10 border-accent/40' : 'bg-fg/[.02] border-transparent')}
+            className={cn('w-72 shrink-0 rounded-lg p-1.5 transition-colors border', over === s.key ? 'bg-accent/5 border-accent/40 border-dashed' : 'bg-bg-2 border-line')}
           >
             <div className="flex items-center gap-2 px-2 py-2">
               <span className="size-2 rounded-full" style={{ background: s.color }} />
-              <span className="text-sm font-medium">{s.label}</span>
-              <span className="text-xs text-fg-3">{items.length}</span>
+              <span className="text-[13px] font-medium">{s.label}</span>
+              <span className="text-[12px] text-fg-3">{items.length}</span>
               {metric && sum > 0 && <span className="ml-auto text-[11px] text-fg-3 tabular-nums">₹{Intl.NumberFormat('en-IN', { notation: 'compact' }).format(sum)}</span>}
             </div>
-            <div className="space-y-2 min-h-24">
+            <div className="space-y-1.5 min-h-24">
               <AnimatePresence>
                 {items.map((r) => (
                   <motion.div
-                    layout
-                    layoutId={r.id}
+                    layout="position"
                     key={r.id}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: moving === r.id ? 0.5 : 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.18 }}
+                    animate={{ opacity: moving === r.id ? 0.5 : 1 }}
                     draggable
                     onDragStart={(e) => (e as unknown as React.DragEvent).dataTransfer.setData('id', r.id)}
                     onClick={() => nav(`/o/${def.apiName}/${r.id}`)}
-                    className="glass rounded-xl p-3 cursor-grab active:cursor-grabbing hover:border-accent/40 hover:shadow-lg transition-shadow"
+                    className="bg-panel border border-line rounded-md p-2.5 elev-sm cursor-grab active:cursor-grabbing hover:border-line-2"
                   >
-                    <div className="text-sm font-medium leading-snug">{r.name}</div>
-                    <div className="mt-2 flex items-center gap-2 text-xs text-fg-3">
+                    <div className="text-[13px] font-medium leading-snug">{r.name}</div>
+                    <div className="mt-2 flex items-center gap-2 text-[12px] text-fg-3">
                       {r.number && <span className="font-mono">{r.number}</span>}
                       {metric && <span className="ml-auto text-fg-2 font-medium"><FieldValue f={metric} v={r.data[metric.key]} compact /></span>}
                     </div>
@@ -347,25 +340,25 @@ function CalendarView({ def, data }: { def: Def; data: ListResp }) {
   }
   const color = (s: string | null) => def.workflow?.states.find((x) => x.key === s)?.color ?? def.color;
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="bg-panel border border-line rounded-lg elev-sm p-3">
       <div className="flex items-center gap-3 mb-4">
         <Button size="icon" variant="ghost" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4" /></Button>
         <div className="font-semibold w-40 text-center">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</div>
         <Button size="icon" variant="ghost" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4" /></Button>
-        <select value={field} onChange={(e) => setField(e.target.value)} className="ml-auto bg-transparent text-sm border border-line rounded-lg px-2 h-8">
+        <select value={field} onChange={(e) => setField(e.target.value)} className="ml-auto bg-transparent text-[13px] border border-line rounded-lg px-2 h-8">
           {dateFields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
         </select>
       </div>
-      <div className="grid grid-cols-7 gap-px bg-line rounded-xl overflow-hidden">
+      <div className="grid grid-cols-7 gap-px bg-line rounded-md overflow-hidden">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="bg-panel px-2 py-1.5 text-[11px] text-fg-3 uppercase">{d}</div>)}
         {days.map((d) => {
           const items = byDay.get(iso(d)) ?? [];
           const today = iso(d) === iso(new Date());
           return (
             <div key={iso(d)} className={cn('bg-panel min-h-24 p-1.5', d.getMonth() !== month.getMonth() && 'opacity-40')}>
-              <div className={cn('text-[11px] size-5 grid place-items-center rounded-full mb-1', today && 'bg-accent text-white')}>{d.getDate()}</div>
+              <div className={cn('text-[11px] size-5 grid place-items-center rounded-full mb-1', today && 'bg-fg text-bg')}>{d.getDate()}</div>
               {items.slice(0, 3).map((r) => (
-                <Link key={r.id} to={`/o/${def.apiName}/${r.id}`} className="block truncate text-[11px] px-1.5 py-0.5 rounded-md mb-0.5 hover:brightness-125" style={{ background: `${color(r.status)}26`, color: color(r.status) }}>
+                <Link key={r.id} to={`/o/${def.apiName}/${r.id}`} className="block truncate text-[11px] px-1.5 py-0.5 rounded-sm mb-0.5 bg-bg-2 text-fg-2 hover:text-fg" style={{ borderLeft: `2px solid ${color(r.status)}` }}>
                   {r.name}
                 </Link>
               ))}
@@ -418,7 +411,7 @@ export function NewRecordDrawer({ def, open, onClose, initial = {}, onCreated }:
       width={640}
       title={
         <span className="flex items-center gap-2">
-          <span className="size-7 rounded-lg grid place-items-center" style={{ background: `${def.color}22`, color: def.color }}><Icon name={def.icon} className="size-4" /></span>
+          <span className="size-7 rounded-lg grid place-items-center bg-bg-2 border border-line text-fg-2"><Icon name={def.icon} className="size-4" /></span>
           New {def.label}
         </span>
       }
